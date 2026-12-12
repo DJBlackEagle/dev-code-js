@@ -1,16 +1,17 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  HELP_TEXT,
-  SUPPORTED_STACKS,
-  getTemplatesForStack,
-  initProject,
-  isStackType,
-  parseCliArgs,
-  runCli,
-} from './init.js';
+import { runCli, type CliIo } from './init.js';
+
+const EXPECTED_HELP_TEXT = [
+  'Usage: dev-config-js init --stack <library|nestjs|angular> [--force]',
+  '',
+  'Options:',
+  '  --stack <stack>   Target stack preset (library, nestjs, angular)',
+  '  -f, --force       Overwrite existing configuration files',
+  '  -h, --help        Show this help message',
+].join('\n');
 
 describe('CLI Init (init.ts)', () => {
   const tempDirs: string[] = [];
@@ -28,130 +29,134 @@ describe('CLI Init (init.ts)', () => {
     return dir;
   }
 
-  it('should validate supported stacks via isStackType', () => {
-    expect(SUPPORTED_STACKS).toEqual(['library', 'nestjs', 'angular']);
-    expect(isStackType('library')).toBe(true);
-    expect(isStackType('nestjs')).toBe(true);
-    expect(isStackType('angular')).toBe(true);
-    expect(isStackType('react')).toBe(false);
+  function createMockIo(): { io: CliIo; stdoutMessages: string[]; stderrMessages: string[] } {
+    const stdoutMessages: string[] = [];
+    const stderrMessages: string[] = [];
+    return {
+      io: {
+        stdout: (message: string) => stdoutMessages.push(message),
+        stderr: (message: string) => stderrMessages.push(message),
+      },
+      stdoutMessages,
+      stderrMessages,
+    };
+  }
+
+  it('should scaffold stack-specific templates for library, nestjs, and angular', () => {
+    const libraryDir = createTempDir();
+    const libraryIo = createMockIo();
+    expect(runCli(['init', '--stack', 'library'], libraryIo.io, libraryDir)).toBe(0);
+    expect(existsSync(path.join(libraryDir, 'vitest.config.ts'))).toBe(true);
+    expect(readFileSync(path.join(libraryDir, 'tsconfig.json'), 'utf8')).toContain(
+      'tsconfig/library.json',
+    );
+    expect(readFileSync(path.join(libraryDir, 'eslint.config.js'), 'utf8')).toContain(
+      'presets.library',
+    );
+    expect(readFileSync(path.join(libraryDir, 'vitest.config.ts'), 'utf8')).toContain(
+      'vitestPresets.base',
+    );
+    expect(libraryIo.stdoutMessages[0]).toContain('Created (library):');
+
+    const nestjsDir = createTempDir();
+    const nestjsIo = createMockIo();
+    expect(runCli(['init', '--stack=nestjs'], nestjsIo.io, nestjsDir)).toBe(0);
+    expect(readFileSync(path.join(nestjsDir, 'tsconfig.json'), 'utf8')).toContain(
+      'tsconfig/nestjs.json',
+    );
+    expect(readFileSync(path.join(nestjsDir, 'eslint.config.js'), 'utf8')).toContain(
+      'presets.nestjs',
+    );
+    expect(readFileSync(path.join(nestjsDir, 'vitest.config.ts'), 'utf8')).toContain(
+      'vitestPresets.nestjs',
+    );
+    expect(nestjsIo.stdoutMessages[0]).toContain('Created (nestjs):');
+
+    const angularDir = createTempDir();
+    const angularIo = createMockIo();
+    expect(runCli(['init', '--stack', 'angular'], angularIo.io, angularDir)).toBe(0);
+    expect(existsSync(path.join(angularDir, 'vitest.config.ts'))).toBe(false);
+    expect(readFileSync(path.join(angularDir, 'tsconfig.json'), 'utf8')).toContain(
+      'tsconfig/angular.json',
+    );
+    expect(readFileSync(path.join(angularDir, 'eslint.config.js'), 'utf8')).toContain(
+      'presets.angular',
+    );
+    expect(angularIo.stdoutMessages[0]).toContain('Created (angular):');
   });
 
-  it('should generate stack-specific templates for library, nestjs, and angular', () => {
-    const libraryTemplates = getTemplatesForStack('library');
-    expect(Object.keys(libraryTemplates)).toContain('vitest.config.ts');
-    expect(libraryTemplates['tsconfig.json']).toContain('tsconfig/library.json');
-    expect(libraryTemplates['eslint.config.js']).toContain('presets.library');
-    expect(libraryTemplates['vitest.config.ts']).toContain('vitestPresets.base');
-
-    const nestjsTemplates = getTemplatesForStack('nestjs');
-    expect(nestjsTemplates['tsconfig.json']).toContain('tsconfig/nestjs.json');
-    expect(nestjsTemplates['eslint.config.js']).toContain('presets.nestjs');
-    expect(nestjsTemplates['vitest.config.ts']).toContain('vitestPresets.nestjs');
-
-    const angularTemplates = getTemplatesForStack('angular');
-    expect(Object.keys(angularTemplates)).not.toContain('vitest.config.ts');
-    expect(angularTemplates['tsconfig.json']).toContain('tsconfig/angular.json');
-    expect(angularTemplates['eslint.config.js']).toContain('presets.angular');
-  });
-
-  it('should scaffold files, skip existing ones, and overwrite when force is true', () => {
+  it('should skip existing files and overwrite when --force or -f is passed', () => {
     const dir = createTempDir();
+    const { io, stdoutMessages } = createMockIo();
 
-    const firstRun = initProject({ stack: 'library', cwd: dir });
-    expect(firstRun.created).toEqual([
-      'tsconfig.json',
-      'eslint.config.js',
-      'prettier.config.mjs',
-      'commitlint.config.js',
-      '.lintstagedrc.js',
-      '.markdownlint-cli2.jsonc',
-      'vitest.config.ts',
-    ]);
-    expect(firstRun.skipped).toEqual([]);
+    expect(runCli(['init', '--stack', 'library'], io, dir)).toBe(0);
+    expect(stdoutMessages[0]).toBe(
+      'Created (library): tsconfig.json, eslint.config.js, prettier.config.mjs, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, vitest.config.ts',
+    );
 
     writeFileSync(path.join(dir, 'prettier.config.mjs'), '// custom\n', 'utf8');
 
-    const secondRun = initProject({ stack: 'library', cwd: dir });
-    expect(secondRun.created).toEqual([]);
-    expect(secondRun.skipped).toEqual(firstRun.created);
+    stdoutMessages.length = 0;
+    expect(runCli(['init', '--stack=library'], io, dir)).toBe(0);
+    expect(stdoutMessages[0]).toBe(
+      'Skipped (already exists): tsconfig.json, eslint.config.js, prettier.config.mjs, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, vitest.config.ts',
+    );
     expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toBe('// custom\n');
 
-    const forcedRun = initProject({ stack: 'library', cwd: dir, force: true });
-    expect(forcedRun.created).toEqual(firstRun.created);
-    expect(forcedRun.skipped).toEqual([]);
+    stdoutMessages.length = 0;
+    expect(runCli(['init', '--stack', 'library', '-f'], io, dir)).toBe(0);
+    expect(stdoutMessages[0]).toContain('Created (library):');
+    expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toContain(
+      '@djblackeagle/dev-config-js/prettier',
+    );
+
+    writeFileSync(path.join(dir, 'prettier.config.mjs'), '// custom-2\n', 'utf8');
+
+    stdoutMessages.length = 0;
+    expect(runCli(['init', '--stack=library', '--force'], io, dir)).toBe(0);
+    expect(stdoutMessages[0]).toContain('Created (library):');
     expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toContain(
       '@djblackeagle/dev-config-js/prettier',
     );
   });
 
-  it('should parse CLI arguments accurately', () => {
-    expect(parseCliArgs(['init', '--stack', 'library'])).toEqual({
-      command: 'init',
-      stack: 'library',
-      force: false,
-      help: false,
-    });
-
-    expect(parseCliArgs(['init', '--stack=nestjs', '-f'])).toEqual({
-      command: 'init',
-      stack: 'nestjs',
-      force: true,
-      help: false,
-    });
-
-    expect(parseCliArgs(['--help'])).toEqual({
-      force: false,
-      help: true,
-    });
-
-    expect(parseCliArgs(['init', '--stack'])).toEqual({
-      command: 'init',
-      force: false,
-      help: false,
-    });
-
-    expect(parseCliArgs(['init', '--unknown', 'extra'])).toEqual({
-      command: 'init',
-      force: false,
-      help: false,
-      unknownArg: '--unknown',
-    });
-  });
-
-  it('should handle help, validation errors, and successful runs in runCli', () => {
-    const stdoutMessages: string[] = [];
-    const stderrMessages: string[] = [];
-    const io = {
-      stdout: (message: string) => stdoutMessages.push(message),
-      stderr: (message: string) => stderrMessages.push(message),
-    };
+  it('should handle help, unknown arguments, missing/unknown commands, and invalid stacks', () => {
+    const { io, stdoutMessages, stderrMessages } = createMockIo();
 
     expect(runCli(['-h'], io)).toBe(0);
-    expect(stdoutMessages).toEqual([HELP_TEXT]);
+    expect(stdoutMessages).toEqual([EXPECTED_HELP_TEXT]);
 
     expect(runCli(['init', '--bogus'], io)).toBe(1);
-    expect(stderrMessages[0]).toContain('Unknown argument: --bogus');
+    expect(stderrMessages).toEqual(['Unknown argument: --bogus', EXPECTED_HELP_TEXT]);
+
+    stderrMessages.length = 0;
+    expect(runCli(['init', '--unknown', 'extra'], io)).toBe(1);
+    expect(stderrMessages).toEqual(['Unknown argument: --unknown', EXPECTED_HELP_TEXT]);
 
     stderrMessages.length = 0;
     expect(runCli([], io)).toBe(1);
-    expect(stderrMessages[0]).toContain('Missing command');
+    expect(stderrMessages).toEqual(['Missing command. Expected "init".', EXPECTED_HELP_TEXT]);
 
     stderrMessages.length = 0;
     expect(runCli(['unknown'], io)).toBe(1);
-    expect(stderrMessages[0]).toContain('Unknown command: unknown');
+    expect(stderrMessages).toEqual([
+      'Unknown command: unknown. Expected "init".',
+      EXPECTED_HELP_TEXT,
+    ]);
 
     stderrMessages.length = 0;
-    expect(runCli(['init', '--stack', 'invalid'], io)).toBe(1);
-    expect(stderrMessages[0]).toContain('Invalid or missing --stack');
+    expect(runCli(['init', '--stack'], io)).toBe(1);
+    expect(stderrMessages).toEqual([
+      'Invalid or missing --stack. Expected one of: library, nestjs, angular.',
+      EXPECTED_HELP_TEXT,
+    ]);
 
-    const dir = createTempDir();
-    stdoutMessages.length = 0;
-    expect(runCli(['init', '--stack', 'angular'], io, dir)).toBe(0);
-    expect(stdoutMessages[0]).toContain('Created (angular):');
-
-    stdoutMessages.length = 0;
-    expect(runCli(['init', '--stack=angular'], io, dir)).toBe(0);
-    expect(stdoutMessages[0]).toContain('Skipped (already exists):');
+    stderrMessages.length = 0;
+    expect(runCli(['init', '--stack', 'react'], io)).toBe(1);
+    expect(stderrMessages).toEqual([
+      'Invalid or missing --stack. Expected one of: library, nestjs, angular.',
+      EXPECTED_HELP_TEXT,
+    ]);
   });
 
   it('should write to process.stdout and process.stderr using default IO', () => {
@@ -159,7 +164,7 @@ describe('CLI Init (init.ts)', () => {
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
 
     expect(runCli(['--help'])).toBe(0);
-    expect(stdoutSpy).toHaveBeenCalledWith(`${HELP_TEXT}\n`);
+    expect(stdoutSpy).toHaveBeenCalledWith(`${EXPECTED_HELP_TEXT}\n`);
 
     expect(runCli([])).toBe(1);
     expect(stderrSpy).toHaveBeenCalled();

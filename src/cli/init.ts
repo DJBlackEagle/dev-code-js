@@ -220,17 +220,4 @@ function runCli(
   return 0;
 }
 
-export {
-  HELP_TEXT,
-  SUPPORTED_STACKS,
-  getTemplatesForStack,
-  initProject,
-  isStackType,
-  parseCliArgs,
-  runCli,
-  type CliIo,
-  type InitOptions,
-  type InitResult,
-  type ParsedCliArgs,
-  type StackType,
-};
+export { runCli, type CliIo };
