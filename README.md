@@ -67,9 +67,28 @@ Using `@djblackeagle/dev-config-js` offers several advantages for your projects:
 This section will guide you through setting up and configuring `@djblackeagle/dev-config-js`
 in your project.
 
+Install the package together with `typescript` (which is intentionally not bundled so each project can control its own
+TypeScript version):
+
 ```bash
-pnpm add -D @djblackeagle/dev-config-js
+pnpm add -D @djblackeagle/dev-config-js typescript
 ```
+
+### Bundled vs. Required Dependencies
+
+| Category                                              | Packages                                                                                                                                                 | What to do in your project                                         |
+| :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
+| **Not bundled (install as `devDependencies`)**        | `typescript`, `@types/node` (for `base.json`, `library.json`, `nestjs.json`)                                                                             | Install explicitly in your consumer project                        |
+| **Bundled (`dependencies`, loaded via config)**       | All ESLint plugins (`typescript-eslint`, `angular-eslint`, `@eslint/*`, `eslint-plugin-*`, `eslint-config-prettier`, `globals`)                          | Nothing — resolved automatically via `@djblackeagle/dev-config-js` |
+| **Bundled (`dependencies`, CLI / test / hook tools)** | `eslint`, `husky`, `prettier`, `vitest`, `@vitest/coverage-v8`, `markdownlint-cli2`, `lint-staged`, `@commitlint/cli`, `@commitlint/config-conventional` | Included as transitive dependencies; see the `pnpm` note below     |
+
+> [!NOTE]
+> **Strict `pnpm` isolation:** Because `pnpm` does not hoist transitive dependencies by default, any CLI binary invoked
+> directly from `package.json` scripts or Husky hooks (`eslint`, `husky`, `prettier`, `vitest`, `markdownlint-cli2`,
+> `lint-staged`, `commitlint`)—as well as direct imports in code (e.g. `import { describe, it, expect } from 'vitest'`
+> in `*.spec.ts`)—should also be installed as direct `devDependencies` in your consumer project (or invoked via
+> `node_modules/@djblackeagle/dev-config-js/node_modules/.bin/<tool>`). When running `vitest` with `--coverage.enabled`,
+> install `@vitest/coverage-v8` alongside `vitest`.
 
 To scaffold the matching configuration files automatically for your stack (`library`, `nestjs`, or `angular`), run:
 
@@ -338,7 +357,9 @@ projects across all three supported stacks.
 1. **Install dependencies:**
 
    ```bash
-   pnpm add -D @djblackeagle/dev-config-js typescript eslint husky
+   pnpm add -D @djblackeagle/dev-config-js typescript @types/node eslint husky prettier vitest @vitest/coverage-v8 markdownlint-cli2
+   # Optional, when invoking lint-staged / commitlint via Husky hooks under strict pnpm:
+   pnpm add -D lint-staged @commitlint/cli
    ```
 
 2. **Configure `package.json`:**
@@ -446,7 +467,7 @@ projects across all three supported stacks.
 1. **Install dependencies:**
 
    ```bash
-   pnpm add -D @djblackeagle/dev-config-js typescript eslint husky
+   pnpm add -D @djblackeagle/dev-config-js typescript @types/node eslint husky prettier vitest @vitest/coverage-v8 markdownlint-cli2
    ```
 
 2. **Create `tsconfig.json`:**
@@ -486,7 +507,7 @@ projects across all three supported stacks.
 1. **Install dependencies:**
 
    ```bash
-   pnpm add -D @djblackeagle/dev-config-js typescript eslint husky
+   pnpm add -D @djblackeagle/dev-config-js typescript eslint husky prettier markdownlint-cli2 lint-staged
    ```
 
 2. **Create `tsconfig.json`:**
