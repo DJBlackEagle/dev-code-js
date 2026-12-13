@@ -51,7 +51,7 @@ describe('CLI Init (init.ts)', () => {
       'tsconfig/library.json',
     );
     expect(readFileSync(path.join(libraryDir, 'eslint.config.js'), 'utf8')).toContain(
-      'presets.library',
+      'eslintPresets.library',
     );
     expect(readFileSync(path.join(libraryDir, 'vitest.config.ts'), 'utf8')).toContain(
       'vitestPresets.base',
@@ -65,7 +65,7 @@ describe('CLI Init (init.ts)', () => {
       'tsconfig/nestjs.json',
     );
     expect(readFileSync(path.join(nestjsDir, 'eslint.config.js'), 'utf8')).toContain(
-      'presets.nestjs',
+      'eslintPresets.nestjs',
     );
     expect(readFileSync(path.join(nestjsDir, 'vitest.config.ts'), 'utf8')).toContain(
       'vitestPresets.nestjs',
@@ -80,7 +80,7 @@ describe('CLI Init (init.ts)', () => {
       'tsconfig/angular.json',
     );
     expect(readFileSync(path.join(angularDir, 'eslint.config.js'), 'utf8')).toContain(
-      'presets.angular',
+      'eslintPresets.angular',
     );
     expect(angularIo.stdoutMessages[0]).toContain('Created (angular):');
   });

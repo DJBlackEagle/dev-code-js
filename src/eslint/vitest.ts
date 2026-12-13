@@ -18,5 +18,5 @@ const vitestConfig: ConfigArray = [
   },
 ];
 
-export { TEST_FILE_PATTERNS, vitestConfig };
+export { vitestConfig };
 export default vitestConfig;

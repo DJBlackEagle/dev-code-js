@@ -42,11 +42,5 @@ function createYamlConfig(options: YamlConfigOptions = {}): ConfigArray {
 
 const yamlConfig: ConfigArray = createYamlConfig();
 
-export {
-  DEFAULT_YAML_FILES,
-  DEFAULT_YAML_IGNORES,
-  createYamlConfig,
-  yamlConfig,
-  type YamlConfigOptions,
-};
+export { createYamlConfig, yamlConfig, type YamlConfigOptions };
 export default yamlConfig;

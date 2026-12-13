@@ -55,7 +55,7 @@ Using `@djblackeagle/dev-config-js` offers several advantages for your projects:
 | `@djblackeagle/dev-config-js/tsconfig/nestjs.json`  | TypeScript        | NestJS backend preset (`experimentalDecorators`, `emitDecoratorMetadata`)        |
 | `@djblackeagle/dev-config-js/tsconfig/angular.json` | TypeScript        | Angular frontend preset (`bundler` resolution, `angularCompilerOptions`)         |
 | `@djblackeagle/dev-config-js/prettier`              | Prettier          | Shared Prettier configuration (`singleQuote`, `printWidth: 100`, JSONC override) |
-| `@djblackeagle/dev-config-js/eslint`                | ESLint 10+        | Stack presets (`presets.library`, `presets.nestjs`, `presets.angular`) & blocks  |
+| `@djblackeagle/dev-config-js/eslint`                | ESLint 10+        | Stack presets (`eslintPresets.library`, `.nestjs`, `.angular`) & blocks          |
 | `@djblackeagle/dev-config-js/markdownlint`          | markdownlint-cli2 | Shared Markdownlint ruleset (`MD013` 120 chars, standard ignores)                |
 | `@djblackeagle/dev-config-js/vitest`                | Vitest            | Base Node.js / library test & V8 coverage preset (`vitestBaseConfig`)            |
 | `@djblackeagle/dev-config-js/vitest/nestjs`         | Vitest            | NestJS test & V8 coverage preset (`vitestNestjsConfig`)                          |
@@ -156,33 +156,33 @@ export default {
 
 ### ESLint Flat Config Presets
 
-Use one of the pre-assembled stack presets (`presets.library`, `presets.nestjs`, `presets.angular`) in your project's
-`eslint.config.js`. All presets build on `baseConfig` (which ignores `dist/**`, `node_modules/**`, `coverage/**`,
-`*.d.ts`, `.tmp/**`, and `**/generated/**` by default, and enforces Prettier-compatible JS/TS best-practice rules and
-strict `@typescript-eslint/naming-convention` rules):
+Use one of the pre-assembled stack presets (`eslintPresets.library`, `eslintPresets.nestjs`, `eslintPresets.angular`)
+in your project's `eslint.config.js`. All presets build on `baseConfig` (which ignores `dist/**`, `node_modules/**`,
+`coverage/**`, `*.d.ts`, `.tmp/**`, and `**/generated/**` by default, and enforces Prettier-compatible JS/TS
+best-practice rules and strict `@typescript-eslint/naming-convention` rules):
 
 - **Shared TypeScript Library:**
 
   ```js
-  import { presets } from '@djblackeagle/dev-config-js/eslint';
+  import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';
 
-  export default [...presets.library];
+  export default [...eslintPresets.library];
   ```
 
 - **NestJS Backend:**
 
   ```js
-  import { presets } from '@djblackeagle/dev-config-js/eslint';
+  import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';
 
-  export default [...presets.nestjs];
+  export default [...eslintPresets.nestjs];
   ```
 
 - **Angular Frontend:**
 
   ```js
-  import { presets } from '@djblackeagle/dev-config-js/eslint';
+  import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';
 
-  export default [...presets.angular];
+  export default [...eslintPresets.angular];
   ```
 
 - **Custom Composition (Individual Building Blocks):**
@@ -218,7 +218,9 @@ strict `@typescript-eslint/naming-convention` rules):
   `*.json`/`*.jsonc` linting via `@eslint/json`, `packageJsonConfig` for `package.json` validation via
   `eslint-plugin-package-json`, `yamlConfig` for `*.yml`/`*.yaml` linting via `eslint-plugin-yml`, and
   `markdownEslintConfig` for fenced code-block linting in `*.md` via `@eslint/markdown`. `eslintPresets.angular`
-  additionally includes `cssConfig` for `*.css` linting via `@eslint/css`.)_
+  additionally includes `cssConfig` for `*.css` linting via `@eslint/css`. When extending default patterns in custom
+  compositions, `DEFAULT_ESLINT_IGNORES` and `DEFAULT_ESLINT_JSONC_FILES` are exported from
+  `@djblackeagle/dev-config-js/eslint`.)_
 
 ### Markdownlint Preset
 
@@ -268,11 +270,17 @@ Use the modular Vitest presets in your project's `vitest.config.ts`:
 - **Custom Overrides (`createVitestConfig` / `createNestjsVitestConfig`):**
 
   ```ts
-  import { createVitestConfig } from '@djblackeagle/dev-config-js/vitest';
+  import {
+    DEFAULT_VITEST_COVERAGE_EXCLUDE,
+    createVitestConfig,
+  } from '@djblackeagle/dev-config-js/vitest';
 
   export default createVitestConfig({
     test: {
       setupFiles: ['./test/setup.ts'],
+      coverage: {
+        exclude: [...DEFAULT_VITEST_COVERAGE_EXCLUDE, 'src/generated/**'],
+      },
     },
   });
   ```
@@ -405,9 +413,9 @@ projects across all three supported stacks.
 
    ```js
    // eslint.config.js
-   import { presets } from '@djblackeagle/dev-config-js/eslint';
+   import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';
 
-   export default [...presets.library];
+   export default [...eslintPresets.library];
    ```
 
    ```ts
@@ -459,9 +467,9 @@ projects across all three supported stacks.
 
    ```js
    // eslint.config.js
-   import { presets } from '@djblackeagle/dev-config-js/eslint';
+   import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';
 
-   export default [...presets.nestjs];
+   export default [...eslintPresets.nestjs];
    ```
 
    ```ts
@@ -494,9 +502,9 @@ projects across all three supported stacks.
 
    ```js
    // eslint.config.js
-   import { presets } from '@djblackeagle/dev-config-js/eslint';
+   import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';
 
-   export default [...presets.angular];
+   export default [...eslintPresets.angular];
    ```
 
    ```js

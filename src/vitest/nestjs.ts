@@ -1,8 +1,8 @@
 import { mergeConfig, type ViteUserConfig } from 'vitest/config';
-import { DEFAULT_COVERAGE_EXCLUDE, vitestBaseConfig } from './base.js';
+import { DEFAULT_VITEST_COVERAGE_EXCLUDE, vitestBaseConfig } from './base.js';
 
 const NESTJS_COVERAGE_EXCLUDE = [
-  ...DEFAULT_COVERAGE_EXCLUDE,
+  ...DEFAULT_VITEST_COVERAGE_EXCLUDE,
   'src/main.ts',
   'src/**/*.module.ts',
   'src/**/*.dto.ts',
@@ -25,5 +25,5 @@ function createNestjsVitestConfig(overrides: ViteUserConfig = {}): ViteUserConfi
   return mergeConfig(vitestNestjsConfig, overrides);
 }
 
-export { NESTJS_COVERAGE_EXCLUDE, createNestjsVitestConfig, vitestNestjsConfig };
+export { createNestjsVitestConfig, vitestNestjsConfig };
 export default vitestNestjsConfig;

@@ -43,7 +43,7 @@ body:
       label: Steps to Reproduce
       description: Minimal steps or configuration snippet to reproduce the behavior.
       placeholder: |
-        1. Configure `eslint.config.js` with `presets.library`
+        1. Configure `eslint.config.js` with `eslintPresets.library`
         2. Run `pnpm lint`
         3. See error...
     validations:

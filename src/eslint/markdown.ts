@@ -55,12 +55,5 @@ function createMarkdownEslintConfig(options: MarkdownEslintConfigOptions = {}): 
 
 const markdownEslintConfig: ConfigArray = createMarkdownEslintConfig();
 
-export {
-  DEFAULT_MARKDOWN_CODE_BLOCK_FILES,
-  DEFAULT_MARKDOWN_FILES,
-  DEFAULT_MARKDOWN_IGNORES,
-  createMarkdownEslintConfig,
-  markdownEslintConfig,
-  type MarkdownEslintConfigOptions,
-};
+export { createMarkdownEslintConfig, markdownEslintConfig, type MarkdownEslintConfigOptions };
 export default markdownEslintConfig;

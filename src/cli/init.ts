@@ -85,9 +85,9 @@ function getTemplatesForStack(stack: StackType): Record<string, string> {
   const templates: Record<string, string> = {
     'tsconfig.json': getTsConfigTemplate(stack),
     'eslint.config.js': [
-      "import { presets } from '@djblackeagle/dev-config-js/eslint';",
+      "import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';",
       '',
-      `export default [...presets.${stack}];`,
+      `export default [...eslintPresets.${stack}];`,
       '',
     ].join('\n'),
     'prettier.config.mjs': "export { default } from '@djblackeagle/dev-config-js/prettier';\n",

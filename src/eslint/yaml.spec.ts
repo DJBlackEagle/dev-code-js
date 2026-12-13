@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultYaml, {
-  DEFAULT_YAML_FILES,
-  DEFAULT_YAML_IGNORES,
-  createYamlConfig,
-  yamlConfig,
-} from './yaml.js';
+import defaultYaml, { createYamlConfig, yamlConfig } from './yaml.js';
 
 describe('ESLint YAML Configuration (yaml.ts)', () => {
   it('should export identical named and default yamlConfig', () => {
@@ -15,8 +10,8 @@ describe('ESLint YAML Configuration (yaml.ts)', () => {
 
   it('should scope YAML rules and Prettier overrides with default files and ignores', () => {
     const firstEntry = yamlConfig[0];
-    expect(firstEntry?.files).toEqual([...DEFAULT_YAML_FILES]);
-    expect(firstEntry?.ignores).toEqual([...DEFAULT_YAML_IGNORES]);
+    expect(firstEntry?.files).toEqual(['**/*.{yml,yaml}']);
+    expect(firstEntry?.ignores).toEqual(['**/pnpm-lock.yaml']);
 
     const hasYamlNoEmptyDocument = yamlConfig.some(
       (entry) => entry.rules?.['yml/no-empty-document'] !== undefined,

@@ -1,11 +1,10 @@
 import {
-  DEFAULT_COVERAGE_EXCLUDE,
-  DEFAULT_TEST_INCLUDE,
+  DEFAULT_VITEST_COVERAGE_EXCLUDE,
   createVitestConfig,
   vitestBaseConfig,
   type ViteUserConfig,
 } from './base.js';
-import { NESTJS_COVERAGE_EXCLUDE, createNestjsVitestConfig, vitestNestjsConfig } from './nestjs.js';
+import { createNestjsVitestConfig, vitestNestjsConfig } from './nestjs.js';
 
 interface VitestPresets {
   base: ViteUserConfig;
@@ -18,9 +17,7 @@ const vitestPresets: VitestPresets = {
 };
 
 export {
-  DEFAULT_COVERAGE_EXCLUDE,
-  DEFAULT_TEST_INCLUDE,
-  NESTJS_COVERAGE_EXCLUDE,
+  DEFAULT_VITEST_COVERAGE_EXCLUDE,
   createNestjsVitestConfig,
   createVitestConfig,
   vitestBaseConfig,

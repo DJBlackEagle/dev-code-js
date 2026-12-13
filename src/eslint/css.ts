@@ -34,5 +34,5 @@ function createCssConfig(options: CssConfigOptions = {}): ConfigArray {
 
 const cssConfig: ConfigArray = createCssConfig();
 
-export { DEFAULT_CSS_FILES, createCssConfig, cssConfig, type CssConfigOptions };
+export { createCssConfig, cssConfig, type CssConfigOptions };
 export default cssConfig;

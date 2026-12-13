@@ -7,7 +7,7 @@ const DEFAULT_TEST_INCLUDE = [
   'tests/**/*.test.ts',
 ] as const;
 
-const DEFAULT_COVERAGE_EXCLUDE = ['src/**/*.spec.ts', 'src/**/*.test.ts'] as const;
+const DEFAULT_VITEST_COVERAGE_EXCLUDE = ['src/**/*.spec.ts', 'src/**/*.test.ts'] as const;
 
 const vitestBaseConfig: ViteUserConfig = defineConfig({
   test: {
@@ -21,7 +21,7 @@ const vitestBaseConfig: ViteUserConfig = defineConfig({
     reporters: ['default'],
     coverage: {
       include: ['src/**/*.ts'],
-      exclude: [...DEFAULT_COVERAGE_EXCLUDE],
+      exclude: [...DEFAULT_VITEST_COVERAGE_EXCLUDE],
       thresholds: {
         lines: 85,
         functions: 85,
@@ -40,8 +40,7 @@ function createVitestConfig(overrides: ViteUserConfig = {}): ViteUserConfig {
 }
 
 export {
-  DEFAULT_COVERAGE_EXCLUDE,
-  DEFAULT_TEST_INCLUDE,
+  DEFAULT_VITEST_COVERAGE_EXCLUDE,
   createVitestConfig,
   vitestBaseConfig,
   type ViteUserConfig,

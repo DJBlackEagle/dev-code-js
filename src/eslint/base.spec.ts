@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultBase, { DEFAULT_IGNORES, baseConfig, createBaseConfig } from './base.js';
+import defaultBase, { baseConfig, createBaseConfig } from './base.js';
 
 describe('ESLint Base Configuration (base.ts)', () => {
   it('should export identical named and default baseConfig', () => {
@@ -11,8 +11,14 @@ describe('ESLint Base Configuration (base.ts)', () => {
     const ignoreBlock = baseConfig.find(
       (entry) => entry.name === '@djblackeagle/dev-config-js/ignores',
     );
-    expect(ignoreBlock?.ignores).toEqual([...DEFAULT_IGNORES]);
-    expect(DEFAULT_IGNORES).toContain('**/generated/**');
+    expect(ignoreBlock?.ignores).toEqual([
+      'dist/**',
+      'node_modules/**',
+      'coverage/**',
+      '*.d.ts',
+      '.tmp/**',
+      '**/generated/**',
+    ]);
 
     const rulesBlock = baseConfig.find(
       (entry) => entry.name === '@djblackeagle/dev-config-js/base',
