@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -15,10 +23,26 @@ const EXPECTED_CLI_FILES = [
   'vitest.config.ts',
 ];
 
-function run(command, args, cwd) {
+const repoNodeModules = path.join(repoRoot, 'node_modules');
+
+function getIsolatedConsumerEnv() {
+  const pathKey = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
+  const currentPath = process.env[pathKey] ?? '';
+  const filteredEntries = currentPath
+    .split(path.delimiter)
+    .filter((entry) => entry.length > 0 && !entry.startsWith(repoNodeModules));
+
+  return {
+    ...process.env,
+    [pathKey]: filteredEntries.join(path.delimiter),
+  };
+}
+
+function run(command, args, cwd, env) {
   process.stdout.write(`> ${command} ${args.join(' ')}\n`);
   execFileSync(command, args, {
     cwd,
+    env: env ?? process.env,
     stdio: 'inherit',
   });
 }
@@ -27,7 +51,12 @@ function writeJson(filePath, data) {
   writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 
-function createConsumerProject(consumerDir, tarballPath) {
+function getRepoTypescriptRange() {
+  const pkg = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+  return pkg.devDependencies?.typescript ?? '^6.0.3';
+}
+
+function createConsumerProject(consumerDir, tarballPath, consumerEnv) {
   const srcDir = path.join(consumerDir, 'src');
   mkdirSync(srcDir, { recursive: true });
 
@@ -39,9 +68,25 @@ function createConsumerProject(consumerDir, tarballPath) {
     type: 'module',
   });
 
-  run('pnpm', ['add', tarballPath], consumerDir);
-  run('pnpm', ['add', '-D', 'vitest', '@types/node', '--prefer-offline'], consumerDir);
-  run('pnpm', ['exec', 'dev-config-js', 'init', '--stack', 'library'], consumerDir);
+  const typescriptRange = getRepoTypescriptRange();
+  run('pnpm', ['add', tarballPath], consumerDir, consumerEnv);
+  run(
+    'pnpm',
+    [
+      'add',
+      '-D',
+      `typescript@${typescriptRange}`,
+      '@types/node',
+      'eslint',
+      'prettier',
+      'vitest',
+      'markdownlint-cli2',
+      '--prefer-offline',
+    ],
+    consumerDir,
+    consumerEnv,
+  );
+  run('pnpm', ['exec', 'dev-config-js', 'init', '--stack', 'library'], consumerDir, consumerEnv);
 
   for (const file of EXPECTED_CLI_FILES) {
     if (!existsSync(path.join(consumerDir, file))) {
@@ -102,12 +147,13 @@ function main() {
     }
 
     const tarballPath = path.join(packDir, tarballs[0]);
-    createConsumerProject(consumerDir, tarballPath);
+    const consumerEnv = getIsolatedConsumerEnv();
+    createConsumerProject(consumerDir, tarballPath, consumerEnv);
 
-    run('pnpm', ['exec', 'tsc', '--noEmit'], consumerDir);
-    run('pnpm', ['exec', 'eslint', '.'], consumerDir);
-    run('pnpm', ['exec', 'prettier', '--check', '.'], consumerDir);
-    run('pnpm', ['exec', 'vitest', 'run'], consumerDir);
+    run('pnpm', ['exec', 'tsc', '--noEmit'], consumerDir, consumerEnv);
+    run('pnpm', ['exec', 'eslint', '.'], consumerDir, consumerEnv);
+    run('pnpm', ['exec', 'prettier', '--check', '.'], consumerDir, consumerEnv);
+    run('pnpm', ['exec', 'vitest', 'run'], consumerDir, consumerEnv);
     run(
       'pnpm',
       [
@@ -117,6 +163,7 @@ function main() {
         'node_modules/@djblackeagle/dev-config-js/dist/markdownlint/index.jsonc',
       ],
       consumerDir,
+      consumerEnv,
     );
 
     process.stdout.write('Consumer smoke test passed!\n');
