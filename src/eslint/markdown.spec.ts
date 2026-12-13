@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultMarkdown, {
-  DEFAULT_MARKDOWN_CODE_BLOCK_FILES,
-  DEFAULT_MARKDOWN_FILES,
-  DEFAULT_MARKDOWN_IGNORES,
-  createMarkdownEslintConfig,
-  markdownEslintConfig,
-} from './markdown.js';
+import defaultMarkdown, { createMarkdownEslintConfig, markdownEslintConfig } from './markdown.js';
 
 describe('ESLint Markdown Configuration (markdown.ts)', () => {
   it('should export identical named and default markdownEslintConfig', () => {
@@ -18,14 +12,14 @@ describe('ESLint Markdown Configuration (markdown.ts)', () => {
     const processorBlock = markdownEslintConfig.find(
       (entry) => entry.name === '@djblackeagle/dev-config-js/markdown-processor',
     );
-    expect(processorBlock?.files).toEqual([...DEFAULT_MARKDOWN_FILES]);
-    expect(processorBlock?.ignores).toEqual([...DEFAULT_MARKDOWN_IGNORES]);
+    expect(processorBlock?.files).toEqual(['**/*.md']);
+    expect(processorBlock?.ignores).toEqual(['**/CHANGELOG.md']);
     expect(processorBlock?.processor).toBe('markdown/markdown');
 
     const codeBlockOverrides = markdownEslintConfig.find(
       (entry) => entry.name === '@djblackeagle/dev-config-js/markdown-code-blocks',
     );
-    expect(codeBlockOverrides?.files).toEqual([...DEFAULT_MARKDOWN_CODE_BLOCK_FILES]);
+    expect(codeBlockOverrides?.files).toEqual(['**/*.md/**']);
     expect(codeBlockOverrides?.rules).toMatchObject({
       '@typescript-eslint/no-unused-vars': 'off',
       'no-console': 'off',

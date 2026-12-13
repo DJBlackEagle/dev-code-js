@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultPackageJson, {
-  DEFAULT_PACKAGE_JSON_FILES,
-  createPackageJsonConfig,
-  packageJsonConfig,
-} from './package-json.js';
+import defaultPackageJson, { createPackageJsonConfig, packageJsonConfig } from './package-json.js';
 
 describe('ESLint package.json Configuration (package-json.ts)', () => {
   it('should export identical named and default packageJsonConfig', () => {
@@ -15,7 +11,7 @@ describe('ESLint package.json Configuration (package-json.ts)', () => {
   it('should configure package-json recommended rules on default files', () => {
     const entry = packageJsonConfig[0];
     expect(entry?.name).toBe('@djblackeagle/dev-config-js/package-json');
-    expect(entry?.files).toEqual([...DEFAULT_PACKAGE_JSON_FILES]);
+    expect(entry?.files).toEqual(['**/package.json']);
     expect(entry?.ignores).toBeUndefined();
     expect(entry?.rules).toMatchObject({
       'package-json/valid-name': 'error',

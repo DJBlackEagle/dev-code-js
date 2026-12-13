@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultNestjs, {
-  NESTJS_COVERAGE_EXCLUDE,
-  createNestjsVitestConfig,
-  vitestNestjsConfig,
-} from './nestjs.js';
+import defaultNestjs, { createNestjsVitestConfig, vitestNestjsConfig } from './nestjs.js';
 
 describe('Vitest NestJS Configuration (nestjs.ts)', () => {
   it('should export identical named and default vitestNestjsConfig', () => {
@@ -14,12 +10,15 @@ describe('Vitest NestJS Configuration (nestjs.ts)', () => {
     expect(vitestNestjsConfig.test?.environment).toBe('node');
     expect(vitestNestjsConfig.test?.coverage).toMatchObject({
       provider: 'v8',
-      exclude: [...NESTJS_COVERAGE_EXCLUDE],
+      exclude: [
+        'src/**/*.spec.ts',
+        'src/**/*.test.ts',
+        'src/main.ts',
+        'src/**/*.module.ts',
+        'src/**/*.dto.ts',
+        'src/**/*.entity.ts',
+      ],
     });
-    expect(NESTJS_COVERAGE_EXCLUDE).toContain('src/main.ts');
-    expect(NESTJS_COVERAGE_EXCLUDE).toContain('src/**/*.module.ts');
-    expect(NESTJS_COVERAGE_EXCLUDE).toContain('src/**/*.dto.ts');
-    expect(NESTJS_COVERAGE_EXCLUDE).toContain('src/**/*.entity.ts');
   });
 
   it('should merge custom overrides via createNestjsVitestConfig', () => {

@@ -28,10 +28,5 @@ function createPackageJsonConfig(options: PackageJsonConfigOptions = {}): Config
 
 const packageJsonConfig: ConfigArray = createPackageJsonConfig();
 
-export {
-  DEFAULT_PACKAGE_JSON_FILES,
-  createPackageJsonConfig,
-  packageJsonConfig,
-  type PackageJsonConfigOptions,
-};
+export { createPackageJsonConfig, packageJsonConfig, type PackageJsonConfigOptions };
 export default packageJsonConfig;

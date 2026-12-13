@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultBase, {
-  DEFAULT_COVERAGE_EXCLUDE,
-  DEFAULT_TEST_INCLUDE,
-  createVitestConfig,
-  vitestBaseConfig,
-} from './base.js';
+import defaultBase, { createVitestConfig, vitestBaseConfig } from './base.js';
 
 describe('Vitest Base Configuration (base.ts)', () => {
   it('should export identical named and default vitestBaseConfig', () => {
@@ -16,14 +11,14 @@ describe('Vitest Base Configuration (base.ts)', () => {
       globals: true,
       silent: true,
       environment: 'node',
-      include: [...DEFAULT_TEST_INCLUDE],
+      include: ['src/**/*.spec.ts', 'src/**/*.test.ts', 'tests/**/*.spec.ts', 'tests/**/*.test.ts'],
       env: {
         NODE_ENV: 'test',
       },
       reporters: ['default'],
       coverage: {
         include: ['src/**/*.ts'],
-        exclude: [...DEFAULT_COVERAGE_EXCLUDE],
+        exclude: ['src/**/*.spec.ts', 'src/**/*.test.ts'],
         thresholds: {
           lines: 85,
           functions: 85,

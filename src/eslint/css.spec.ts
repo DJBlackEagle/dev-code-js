@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultCss, { DEFAULT_CSS_FILES, createCssConfig, cssConfig } from './css.js';
+import defaultCss, { createCssConfig, cssConfig } from './css.js';
 
 describe('ESLint CSS Configuration (css.ts)', () => {
   it('should export identical named and default cssConfig', () => {
@@ -11,7 +11,7 @@ describe('ESLint CSS Configuration (css.ts)', () => {
   it('should configure CSS recommended rules on default files', () => {
     const entry = cssConfig[0];
     expect(entry?.name).toBe('@djblackeagle/dev-config-js/css');
-    expect(entry?.files).toEqual([...DEFAULT_CSS_FILES]);
+    expect(entry?.files).toEqual(['**/*.css']);
     expect(entry?.ignores).toBeUndefined();
     expect(entry?.language).toBe('css/css');
     expect(entry?.rules).toMatchObject({

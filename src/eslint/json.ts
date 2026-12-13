@@ -8,7 +8,7 @@ interface JsonConfigOptions {
 }
 
 const DEFAULT_JSON_FILES = ['**/*.json'] as const;
-const DEFAULT_JSONC_FILES = [
+const DEFAULT_ESLINT_JSONC_FILES = [
   '**/*.jsonc',
   '**/tsconfig*.json',
   '**/.vscode/*.json',
@@ -29,7 +29,7 @@ const DEFAULT_JSON_IGNORES = [
 function createJsonConfig(options: JsonConfigOptions = {}): ConfigArray {
   const {
     jsonFiles = [...DEFAULT_JSON_FILES],
-    jsoncFiles = [...DEFAULT_JSONC_FILES],
+    jsoncFiles = [...DEFAULT_ESLINT_JSONC_FILES],
     ignores = [...DEFAULT_JSON_IGNORES],
   } = options;
 
@@ -68,12 +68,5 @@ function createJsonConfig(options: JsonConfigOptions = {}): ConfigArray {
 
 const jsonConfig: ConfigArray = createJsonConfig();
 
-export {
-  DEFAULT_JSONC_FILES,
-  DEFAULT_JSON_FILES,
-  DEFAULT_JSON_IGNORES,
-  createJsonConfig,
-  jsonConfig,
-  type JsonConfigOptions,
-};
+export { DEFAULT_ESLINT_JSONC_FILES, createJsonConfig, jsonConfig, type JsonConfigOptions };
 export default jsonConfig;

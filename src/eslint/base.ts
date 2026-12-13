@@ -25,7 +25,7 @@ interface ParserOptions {
   tsconfigRootDir?: string;
 }
 
-const DEFAULT_IGNORES = [
+const DEFAULT_ESLINT_IGNORES = [
   'dist/**',
   'node_modules/**',
   'coverage/**',
@@ -47,7 +47,7 @@ function createBaseConfig(options: BaseConfigOptions = {}): ConfigArray {
     project,
     projectService = { allowDefaultProject: ['vitest.config.ts', 'vitest.config.mts'] },
     tsconfigRootDir,
-    ignores = [...DEFAULT_IGNORES],
+    ignores = [...DEFAULT_ESLINT_IGNORES],
   } = options;
 
   const parserOptions: ParserOptions = {};
@@ -208,5 +208,5 @@ function createBaseConfig(options: BaseConfigOptions = {}): ConfigArray {
 
 const baseConfig: ConfigArray = createBaseConfig();
 
-export { DEFAULT_IGNORES, JS_TS_FILES, baseConfig, createBaseConfig, type BaseConfigOptions };
+export { DEFAULT_ESLINT_IGNORES, baseConfig, createBaseConfig, type BaseConfigOptions };
 export default baseConfig;

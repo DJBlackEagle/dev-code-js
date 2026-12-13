@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import defaultJson, {
-  DEFAULT_JSONC_FILES,
-  DEFAULT_JSON_FILES,
-  DEFAULT_JSON_IGNORES,
-  createJsonConfig,
-  jsonConfig,
-} from './json.js';
+import defaultJson, { createJsonConfig, jsonConfig } from './json.js';
 
 describe('ESLint JSON Configuration (json.ts)', () => {
   it('should export identical named and default jsonConfig', () => {
@@ -15,9 +9,18 @@ describe('ESLint JSON Configuration (json.ts)', () => {
   });
 
   it('should configure strict JSON and JSONC file blocks with recommended rules', () => {
+    const expectedJsoncFiles = [
+      '**/*.jsonc',
+      '**/tsconfig*.json',
+      '**/.vscode/*.json',
+      '**/.devcontainer/*.json',
+      '**/.markdownlint-cli2.jsonc',
+    ];
+    const expectedJsonIgnores = ['**/package.json', '**/package-lock.json', '**/pnpm-lock.yaml'];
+
     const jsonBlock = jsonConfig.find((entry) => entry.name === '@djblackeagle/dev-config-js/json');
-    expect(jsonBlock?.files).toEqual([...DEFAULT_JSON_FILES]);
-    expect(jsonBlock?.ignores).toEqual([...DEFAULT_JSON_IGNORES, ...DEFAULT_JSONC_FILES]);
+    expect(jsonBlock?.files).toEqual(['**/*.json']);
+    expect(jsonBlock?.ignores).toEqual([...expectedJsonIgnores, ...expectedJsoncFiles]);
     expect(jsonBlock?.language).toBe('json/json');
     expect(jsonBlock?.rules).toMatchObject({
       'json/no-duplicate-keys': 'error',
@@ -27,8 +30,8 @@ describe('ESLint JSON Configuration (json.ts)', () => {
     const jsoncBlock = jsonConfig.find(
       (entry) => entry.name === '@djblackeagle/dev-config-js/jsonc',
     );
-    expect(jsoncBlock?.files).toEqual([...DEFAULT_JSONC_FILES]);
-    expect(jsoncBlock?.ignores).toEqual([...DEFAULT_JSON_IGNORES]);
+    expect(jsoncBlock?.files).toEqual(expectedJsoncFiles);
+    expect(jsoncBlock?.ignores).toEqual(expectedJsonIgnores);
     expect(jsoncBlock?.language).toBe('json/jsonc');
     expect(jsoncBlock?.rules).toMatchObject({
       'json/no-duplicate-keys': 'error',
