@@ -5,10 +5,24 @@ const SUPPORTED_STACKS = ['library', 'nestjs', 'angular'] as const;
 
 type StackType = (typeof SUPPORTED_STACKS)[number];
 
+type ToolFlagKey =
+  'tsconfig' | 'eslint' | 'prettier' | 'commitlint' | 'lintStaged' | 'markdownlint' | 'vitest';
+
+const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
+  '--no-tsconfig': 'tsconfig',
+  '--no-eslint': 'eslint',
+  '--no-prettier': 'prettier',
+  '--no-commitlint': 'commitlint',
+  '--no-lint-staged': 'lintStaged',
+  '--no-markdownlint': 'markdownlint',
+  '--no-vitest': 'vitest',
+};
+
 interface InitOptions {
   stack: StackType;
   cwd?: string;
   force?: boolean;
+  skip?: Partial<Record<ToolFlagKey, boolean>>;
 }
 
 interface InitResult {
@@ -21,6 +35,7 @@ interface ParsedCliArgs {
   stack?: string;
   force: boolean;
   help: boolean;
+  skip: Record<ToolFlagKey, boolean>;
   unknownArg?: string;
 }
 
@@ -39,12 +54,19 @@ const DEFAULT_IO: CliIo = {
 };
 
 const HELP_TEXT = [
-  'Usage: dev-config-js init --stack <library|nestjs|angular> [--force]',
+  'Usage: dev-config-js init --stack <library|nestjs|angular> [options]',
   '',
   'Options:',
-  '  --stack <stack>   Target stack preset (library, nestjs, angular)',
-  '  -f, --force       Overwrite existing configuration files',
-  '  -h, --help        Show this help message',
+  '  --stack <stack>     Target stack preset (library, nestjs, angular)',
+  '  -f, --force         Overwrite existing configuration files',
+  '  --no-tsconfig       Skip generating tsconfig.json',
+  '  --no-eslint         Skip generating eslint.config.js',
+  '  --no-prettier       Skip generating prettier.config.mjs and .prettierignore',
+  '  --no-commitlint     Skip generating commitlint.config.js',
+  '  --no-lint-staged    Skip generating .lintstagedrc.js',
+  '  --no-markdownlint   Skip generating .markdownlint-cli2.jsonc',
+  '  --no-vitest         Skip generating vitest.config.ts',
+  '  -h, --help          Show this help message',
 ].join('\n');
 
 const PRETTIERIGNORE_TEMPLATE = [
@@ -93,44 +115,64 @@ function getTsConfigTemplate(stack: StackType): string {
   ].join('\n');
 }
 
-function getTemplatesForStack(stack: StackType): Record<string, string> {
-  const templates: Record<string, string> = {
-    'tsconfig.json': getTsConfigTemplate(stack),
-    'eslint.config.js': [
+function getTemplatesForStack(
+  stack: StackType,
+  skip: Partial<Record<ToolFlagKey, boolean>> = {},
+): Record<string, string> {
+  const templates: Record<string, string> = {};
+
+  if (!skip.tsconfig) {
+    templates['tsconfig.json'] = getTsConfigTemplate(stack);
+  }
+  if (!skip.eslint) {
+    templates['eslint.config.js'] = [
       "import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';",
       '',
       `export default [...eslintPresets.${stack}];`,
       '',
-    ].join('\n'),
-    'prettier.config.mjs': "export { default } from '@djblackeagle/dev-config-js/prettier';\n",
-    '.prettierignore': PRETTIERIGNORE_TEMPLATE,
-    'commitlint.config.js': "export { default } from '@djblackeagle/dev-config-js/commitlint';\n",
-    '.lintstagedrc.js': "export { default } from '@djblackeagle/dev-config-js/lint-staged';\n",
-    '.markdownlint-cli2.jsonc': MARKDOWNLINT_TEMPLATE,
-  };
+    ].join('\n');
+  }
+  if (!skip.prettier) {
+    templates['prettier.config.mjs'] =
+      "export { default } from '@djblackeagle/dev-config-js/prettier';\n";
+    templates['.prettierignore'] = PRETTIERIGNORE_TEMPLATE;
+  }
+  if (!skip.commitlint) {
+    templates['commitlint.config.js'] =
+      "export { default } from '@djblackeagle/dev-config-js/commitlint';\n";
+  }
+  if (!skip.lintStaged) {
+    templates['.lintstagedrc.js'] =
+      "export { default } from '@djblackeagle/dev-config-js/lint-staged';\n";
+  }
+  if (!skip.markdownlint) {
+    templates['.markdownlint-cli2.jsonc'] = MARKDOWNLINT_TEMPLATE;
+  }
 
-  if (stack === 'library') {
-    templates['vitest.config.ts'] = [
-      "import { vitestPresets } from '@djblackeagle/dev-config-js/vitest';",
-      '',
-      'export default vitestPresets.base;',
-      '',
-    ].join('\n');
-  } else if (stack === 'nestjs') {
-    templates['vitest.config.ts'] = [
-      "import { vitestPresets } from '@djblackeagle/dev-config-js/vitest';",
-      '',
-      'export default vitestPresets.nestjs;',
-      '',
-    ].join('\n');
+  if (!skip.vitest) {
+    if (stack === 'library') {
+      templates['vitest.config.ts'] = [
+        "import { vitestPresets } from '@djblackeagle/dev-config-js/vitest';",
+        '',
+        'export default vitestPresets.base;',
+        '',
+      ].join('\n');
+    } else if (stack === 'nestjs') {
+      templates['vitest.config.ts'] = [
+        "import { vitestPresets } from '@djblackeagle/dev-config-js/vitest';",
+        '',
+        'export default vitestPresets.nestjs;',
+        '',
+      ].join('\n');
+    }
   }
 
   return templates;
 }
 
 function initProject(options: InitOptions): InitResult {
-  const { stack, cwd = process.cwd(), force = false } = options;
-  const templates = getTemplatesForStack(stack);
+  const { stack, cwd = process.cwd(), force = false, skip } = options;
+  const templates = getTemplatesForStack(stack, skip);
   const created: string[] = [];
   const skipped: string[] = [];
 
@@ -153,6 +195,15 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   const result: ParsedCliArgs = {
     force: false,
     help: false,
+    skip: {
+      tsconfig: false,
+      eslint: false,
+      prettier: false,
+      commitlint: false,
+      lintStaged: false,
+      markdownlint: false,
+      vitest: false,
+    },
   };
 
   let expectStackValue = false;
@@ -164,10 +215,13 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       continue;
     }
 
+    const optOutKey = OPT_OUT_FLAGS[arg];
     if (arg === '--help' || arg === '-h') {
       result.help = true;
     } else if (arg === '--force' || arg === '-f') {
       result.force = true;
+    } else if (optOutKey !== undefined) {
+      result.skip[optOutKey] = true;
     } else if (arg === '--stack') {
       expectStackValue = true;
     } else if (arg.startsWith('--stack=')) {
@@ -221,7 +275,13 @@ function runCli(
     stack: parsed.stack,
     cwd,
     force: parsed.force,
+    skip: parsed.skip,
   });
+
+  if (result.created.length === 0 && result.skipped.length === 0) {
+    io.stdout('No files selected to scaffold.');
+    return 0;
+  }
 
   if (result.created.length > 0) {
     io.stdout(`Created (${parsed.stack}): ${result.created.join(', ')}`);

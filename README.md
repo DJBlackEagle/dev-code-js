@@ -96,6 +96,7 @@ To scaffold the matching configuration files automatically for your stack (`libr
 pnpm dlx @djblackeagle/dev-config-js init --stack library
 # or: npx @djblackeagle/dev-config-js init --stack nestjs
 # add --force to overwrite existing configuration files
+# add --no-<tool> (e.g. --no-prettier, --no-commitlint, --no-vitest) to skip specific files
 ```
 
 ### TypeScript (`tsconfig`) Presets
