@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -18,6 +18,7 @@ const EXPECTED_HELP_TEXT = [
   '  --no-markdownlint   Skip generating .markdownlint-cli2.jsonc',
   '  --no-vitest         Skip generating vitest.config.ts',
   '  --no-editorconfig   Skip generating .editorconfig',
+  '  --no-husky          Skip generating .husky/pre-commit and .husky/commit-msg',
   '  -h, --help          Show this help message',
 ].join('\n');
 
@@ -77,6 +78,14 @@ describe('CLI Init (init.ts)', () => {
     expect(readFileSync(path.join(libraryDir, '.editorconfig'), 'utf8')).toContain(
       'indent_size = 2',
     );
+    expect(readFileSync(path.join(libraryDir, '.husky/pre-commit'), 'utf8')).toBe(
+      'npx --no -- lint-staged\n',
+    );
+    expect(readFileSync(path.join(libraryDir, '.husky/commit-msg'), 'utf8')).toBe(
+      'npx --no -- commitlint --edit "$1"\n',
+    );
+    expect(statSync(path.join(libraryDir, '.husky/pre-commit')).mode & 0o111).not.toBe(0);
+    expect(statSync(path.join(libraryDir, '.husky/commit-msg')).mode & 0o111).not.toBe(0);
     expect(libraryIo.stdoutMessages[0]).toContain('Created (library):');
 
     const nestjsDir = createTempDir();
@@ -118,7 +127,7 @@ describe('CLI Init (init.ts)', () => {
 
     expect(runCli(['init', '--stack', 'library'], io, dir)).toBe(0);
     expect(stdoutMessages[0]).toBe(
-      'Created (library): tsconfig.json, tsconfig.build.json, tsconfig.eslint.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
+      'Created (library): tsconfig.json, tsconfig.build.json, tsconfig.eslint.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, .husky/pre-commit, .husky/commit-msg, vitest.config.ts',
     );
 
     writeFileSync(path.join(dir, 'prettier.config.mjs'), '// custom\n', 'utf8');
@@ -126,7 +135,7 @@ describe('CLI Init (init.ts)', () => {
     stdoutMessages.length = 0;
     expect(runCli(['init', '--stack=library'], io, dir)).toBe(0);
     expect(stdoutMessages[0]).toBe(
-      'Skipped (already exists): tsconfig.json, tsconfig.build.json, tsconfig.eslint.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
+      'Skipped (already exists): tsconfig.json, tsconfig.build.json, tsconfig.eslint.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, .husky/pre-commit, .husky/commit-msg, vitest.config.ts',
     );
     expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toBe('// custom\n');
 
@@ -175,8 +184,18 @@ describe('CLI Init (init.ts)', () => {
     expect(existsSync(path.join(partialDir, 'prettier.config.mjs'))).toBe(false);
     expect(existsSync(path.join(partialDir, '.prettierignore'))).toBe(false);
     expect(existsSync(path.join(partialDir, 'commitlint.config.js'))).toBe(false);
+    expect(existsSync(path.join(partialDir, '.husky/commit-msg'))).toBe(false);
+    expect(existsSync(path.join(partialDir, '.husky/pre-commit'))).toBe(true);
     expect(existsSync(path.join(partialDir, 'vitest.config.ts'))).toBe(false);
     expect(existsSync(path.join(partialDir, '.editorconfig'))).toBe(false);
+
+    const noHuskyDir = createTempDir();
+    const noHuskyIo = createMockIo();
+    expect(runCli(['init', '--stack', 'library', '--no-husky'], noHuskyIo.io, noHuskyDir)).toBe(0);
+    expect(existsSync(path.join(noHuskyDir, '.lintstagedrc.js'))).toBe(true);
+    expect(existsSync(path.join(noHuskyDir, 'commitlint.config.js'))).toBe(true);
+    expect(existsSync(path.join(noHuskyDir, '.husky/pre-commit'))).toBe(false);
+    expect(existsSync(path.join(noHuskyDir, '.husky/commit-msg'))).toBe(false);
 
     const emptyDir = createTempDir();
     const emptyIo = createMockIo();
@@ -195,6 +214,7 @@ describe('CLI Init (init.ts)', () => {
           '--no-markdownlint',
           '--no-vitest',
           '--no-editorconfig',
+          '--no-husky',
         ],
         emptyIo.io,
         emptyDir,
