@@ -1,4 +1,14 @@
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  closeSync,
+  existsSync,
+  ftruncateSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+  writeSync,
+} from 'node:fs';
 import path from 'node:path';
 
 const SUPPORTED_STACKS = ['library', 'nestjs', 'angular'] as const;
@@ -14,7 +24,8 @@ type ToolFlagKey =
   | 'markdownlint'
   | 'vitest'
   | 'editorconfig'
-  | 'husky';
+  | 'husky'
+  | 'deps';
 
 const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-tsconfig': 'tsconfig',
@@ -26,6 +37,7 @@ const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-vitest': 'vitest',
   '--no-editorconfig': 'editorconfig',
   '--no-husky': 'husky',
+  '--no-deps': 'deps',
 };
 
 interface InitOptions {
@@ -38,6 +50,7 @@ interface InitOptions {
 interface InitResult {
   created: string[];
   skipped: string[];
+  addedDeps: string[];
 }
 
 interface ParsedCliArgs {
@@ -78,6 +91,7 @@ const HELP_TEXT = [
   '  --no-vitest         Skip generating vitest.config.ts',
   '  --no-editorconfig   Skip generating .editorconfig',
   '  --no-husky          Skip generating .husky/pre-commit and .husky/commit-msg',
+  '  --no-deps           Skip adding missing devDependencies to package.json',
   '  -h, --help          Show this help message',
 ].join('\n');
 
@@ -283,6 +297,142 @@ function getTemplatesForStack(
   return templates;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function extractStringRecord(value: unknown): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!isRecord(value)) {
+    return result;
+  }
+
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry === 'string') {
+      result[key] = entry;
+    }
+  }
+
+  return result;
+}
+
+function getOwnPackageVersions(): Record<string, string> {
+  const ownPackagePath = path.resolve(import.meta.dirname, '..', '..', 'package.json');
+  const raw: unknown = JSON.parse(readFileSync(ownPackagePath, 'utf8'));
+  if (!isRecord(raw)) {
+    return {};
+  }
+
+  const versions: Record<string, string> = {
+    ...extractStringRecord(raw.devDependencies),
+    ...extractStringRecord(raw.dependencies),
+  };
+
+  if (typeof raw.name === 'string' && typeof raw.version === 'string') {
+    versions[raw.name] = `^${raw.version}`;
+  }
+
+  return versions;
+}
+
+function getDesiredPackageNames(
+  stack: StackType,
+  skip: Partial<Record<ToolFlagKey, boolean>>,
+): string[] {
+  const packages: string[] = ['@djblackeagle/dev-config-js'];
+
+  if (!skip.tsconfig) {
+    packages.push('typescript');
+    if (stack === 'library' || stack === 'nestjs') {
+      packages.push('@types/node');
+    }
+  }
+  if (!skip.eslint) {
+    packages.push('eslint');
+  }
+  if (!skip.prettier) {
+    packages.push('prettier');
+  }
+  if (!skip.vitest && (stack === 'library' || stack === 'nestjs')) {
+    packages.push('vitest', '@vitest/coverage-v8');
+  }
+  if (!skip.markdownlint) {
+    packages.push('markdownlint-cli2');
+  }
+  if (!skip.lintStaged) {
+    packages.push('lint-staged');
+  }
+  if (!skip.commitlint) {
+    packages.push('@commitlint/cli');
+  }
+  if (!skip.husky && (!skip.lintStaged || !skip.commitlint)) {
+    packages.push('husky');
+  }
+
+  return packages;
+}
+
+function addMissingDevDependencies(
+  cwd: string,
+  stack: StackType,
+  skip: Partial<Record<ToolFlagKey, boolean>> = {},
+): string[] {
+  if (skip.deps) {
+    return [];
+  }
+
+  const targetPackagePath = path.join(cwd, 'package.json');
+  let fd: number;
+  try {
+    fd = openSync(targetPackagePath, 'r+');
+  } catch {
+    return [];
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(fd, 'utf8'));
+    if (!isRecord(parsed)) {
+      return [];
+    }
+
+    const ownVersions = getOwnPackageVersions();
+    const existingDeps = extractStringRecord(parsed.dependencies);
+    const existingDevDeps = extractStringRecord(parsed.devDependencies);
+    const nextDevDeps: Record<string, string> = { ...existingDevDeps };
+    const added: string[] = [];
+
+    for (const pkgName of getDesiredPackageNames(stack, skip)) {
+      if (pkgName in existingDeps || pkgName in existingDevDeps) {
+        continue;
+      }
+      const versionRange = ownVersions[pkgName];
+      if (versionRange !== undefined) {
+        nextDevDeps[pkgName] = versionRange;
+        added.push(pkgName);
+      }
+    }
+
+    if (added.length === 0) {
+      return [];
+    }
+
+    const sortedDevDeps: Record<string, string> = {};
+    for (const key of Object.keys(nextDevDeps).sort()) {
+      const val = nextDevDeps[key];
+      if (val !== undefined) {
+        sortedDevDeps[key] = val;
+      }
+    }
+
+    parsed.devDependencies = sortedDevDeps;
+    ftruncateSync(fd, 0);
+    writeSync(fd, `${JSON.stringify(parsed, null, 2)}\n`, 0, 'utf8');
+    return added;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 function initProject(options: InitOptions): InitResult {
   const { stack, cwd = process.cwd(), force = false, skip } = options;
   const templates = getTemplatesForStack(stack, skip);
@@ -304,7 +454,9 @@ function initProject(options: InitOptions): InitResult {
     created.push(relativePath);
   }
 
-  return { created, skipped };
+  const addedDeps = addMissingDevDependencies(cwd, stack, skip);
+
+  return { created, skipped, addedDeps };
 }
 
 function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
@@ -321,6 +473,7 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       vitest: false,
       editorconfig: false,
       husky: false,
+      deps: false,
     },
   };
 
@@ -396,7 +549,7 @@ function runCli(
     skip: parsed.skip,
   });
 
-  if (result.created.length === 0 && result.skipped.length === 0) {
+  if (result.created.length === 0 && result.skipped.length === 0 && result.addedDeps.length === 0) {
     io.stdout('No files selected to scaffold.');
     return 0;
   }
@@ -406,6 +559,12 @@ function runCli(
   }
   if (result.skipped.length > 0) {
     io.stdout(`Skipped (already exists): ${result.skipped.join(', ')}`);
+  }
+  if (result.addedDeps.length > 0) {
+    io.stdout(`Added devDependencies: ${result.addedDeps.join(', ')}`);
+    io.stdout(
+      'Run your package manager install command (e.g. pnpm install, npm install, or yarn install) to install added devDependencies.',
+    );
   }
 
   return 0;
