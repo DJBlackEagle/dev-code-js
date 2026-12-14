@@ -19,6 +19,7 @@ const EXPECTED_HELP_TEXT = [
   '  --no-vitest         Skip generating vitest.config.ts',
   '  --no-editorconfig   Skip generating .editorconfig',
   '  --no-husky          Skip generating .husky/pre-commit and .husky/commit-msg',
+  '  --no-deps           Skip adding missing devDependencies to package.json',
   '  -h, --help          Show this help message',
 ].join('\n');
 
@@ -221,6 +222,78 @@ describe('CLI Init (init.ts)', () => {
       ),
     ).toBe(0);
     expect(emptyIo.stdoutMessages).toEqual(['No files selected to scaffold.']);
+  });
+
+  it('should add missing devDependencies to package.json without overwriting existing entries and respect --no-deps', () => {
+    const dir = createTempDir();
+    const { io, stdoutMessages } = createMockIo();
+
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify(
+        {
+          name: 'consumer-app',
+          dependencies: {
+            prettier: '3.0.0',
+          },
+          devDependencies: {
+            typescript: '5.9.0',
+          },
+        },
+        null,
+        2,
+      ),
+      'utf8',
+    );
+
+    expect(runCli(['init', '--stack', 'library', '--no-vitest'], io, dir)).toBe(0);
+    expect(stdoutMessages[1]).toContain('Added devDependencies:');
+    expect(stdoutMessages[2]).toContain('Run your package manager install command');
+
+    const updatedPkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    expect(updatedPkg.dependencies.prettier).toBe('3.0.0');
+    expect(updatedPkg.devDependencies.typescript).toBe('5.9.0');
+    expect(updatedPkg.devDependencies.prettier).toBeUndefined();
+    expect(updatedPkg.devDependencies['@djblackeagle/dev-config-js']).toMatch(/^\^/);
+    expect(updatedPkg.devDependencies['@types/node']).toBeDefined();
+    expect(updatedPkg.devDependencies.eslint).toBeDefined();
+    expect(updatedPkg.devDependencies.vitest).toBeUndefined();
+    expect(updatedPkg.devDependencies.husky).toBeDefined();
+
+    // Second run should find no missing dependencies
+    stdoutMessages.length = 0;
+    expect(runCli(['init', '--stack', 'library', '--no-vitest'], io, dir)).toBe(0);
+    expect(stdoutMessages.some((msg) => msg.includes('Added devDependencies:'))).toBe(false);
+
+    // --no-deps skips package.json updates completely
+    const noDepsDir = createTempDir();
+    const noDepsIo = createMockIo();
+    writeFileSync(path.join(noDepsDir, 'package.json'), '{"name":"no-deps"}\n', 'utf8');
+    expect(runCli(['init', '--stack', 'angular', '--no-deps'], noDepsIo.io, noDepsDir)).toBe(0);
+    expect(readFileSync(path.join(noDepsDir, 'package.json'), 'utf8')).toBe('{"name":"no-deps"}\n');
+
+    // Non-object package.json is ignored gracefully
+    const invalidPkgDir = createTempDir();
+    const invalidPkgIo = createMockIo();
+    writeFileSync(path.join(invalidPkgDir, 'package.json'), '[]\n', 'utf8');
+    expect(runCli(['init', '--stack', 'angular'], invalidPkgIo.io, invalidPkgDir)).toBe(0);
+    expect(readFileSync(path.join(invalidPkgDir, 'package.json'), 'utf8')).toBe('[]\n');
+
+    // Minimal package.json without dependencies/devDependencies includes vitest for nestjs
+    const minimalPkgDir = createTempDir();
+    const minimalPkgIo = createMockIo();
+    writeFileSync(path.join(minimalPkgDir, 'package.json'), '{"name":"minimal"}\n', 'utf8');
+    expect(runCli(['init', '--stack', 'nestjs'], minimalPkgIo.io, minimalPkgDir)).toBe(0);
+    const minimalPkg = JSON.parse(
+      readFileSync(path.join(minimalPkgDir, 'package.json'), 'utf8'),
+    ) as {
+      devDependencies: Record<string, string>;
+    };
+    expect(minimalPkg.devDependencies.vitest).toBeDefined();
+    expect(minimalPkg.devDependencies['@vitest/coverage-v8']).toBeDefined();
   });
 
   it('should handle help, unknown arguments, missing/unknown commands, and invalid stacks', () => {
