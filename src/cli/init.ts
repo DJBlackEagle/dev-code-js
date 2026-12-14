@@ -47,6 +47,18 @@ const HELP_TEXT = [
   '  -h, --help        Show this help message',
 ].join('\n');
 
+const PRETTIERIGNORE_TEMPLATE = [
+  'dist',
+  'node_modules',
+  'coverage',
+  '*.d.ts',
+  'pnpm-lock.yaml',
+  'package-lock.json',
+  'yarn.lock',
+  'CHANGELOG.md',
+  '',
+].join('\n');
+
 const MARKDOWNLINT_TEMPLATE = [
   '{',
   '  "config": {',
@@ -91,6 +103,7 @@ function getTemplatesForStack(stack: StackType): Record<string, string> {
       '',
     ].join('\n'),
     'prettier.config.mjs': "export { default } from '@djblackeagle/dev-config-js/prettier';\n",
+    '.prettierignore': PRETTIERIGNORE_TEMPLATE,
     'commitlint.config.js': "export { default } from '@djblackeagle/dev-config-js/commitlint';\n",
     '.lintstagedrc.js': "export { default } from '@djblackeagle/dev-config-js/lint-staged';\n",
     '.markdownlint-cli2.jsonc': MARKDOWNLINT_TEMPLATE,
