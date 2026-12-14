@@ -20,6 +20,7 @@ const EXPECTED_HELP_TEXT = [
   '  --no-editorconfig   Skip generating .editorconfig',
   '  --no-husky          Skip generating .husky/pre-commit and .husky/commit-msg',
   '  --no-deps           Skip adding missing devDependencies to package.json',
+  '  --no-scripts        Skip adding missing standard scripts to package.json',
   '  -h, --help          Show this help message',
 ].join('\n');
 
@@ -268,11 +269,13 @@ describe('CLI Init (init.ts)', () => {
     expect(runCli(['init', '--stack', 'library', '--no-vitest'], io, dir)).toBe(0);
     expect(stdoutMessages.some((msg) => msg.includes('Added devDependencies:'))).toBe(false);
 
-    // --no-deps skips package.json updates completely
+    // --no-deps and --no-scripts skip package.json updates completely
     const noDepsDir = createTempDir();
     const noDepsIo = createMockIo();
     writeFileSync(path.join(noDepsDir, 'package.json'), '{"name":"no-deps"}\n', 'utf8');
-    expect(runCli(['init', '--stack', 'angular', '--no-deps'], noDepsIo.io, noDepsDir)).toBe(0);
+    expect(
+      runCli(['init', '--stack', 'angular', '--no-deps', '--no-scripts'], noDepsIo.io, noDepsDir),
+    ).toBe(0);
     expect(readFileSync(path.join(noDepsDir, 'package.json'), 'utf8')).toBe('{"name":"no-deps"}\n');
 
     // Non-object package.json is ignored gracefully
@@ -294,6 +297,70 @@ describe('CLI Init (init.ts)', () => {
     };
     expect(minimalPkg.devDependencies.vitest).toBeDefined();
     expect(minimalPkg.devDependencies['@vitest/coverage-v8']).toBeDefined();
+  });
+
+  it('should add missing standard scripts to package.json without overwriting existing ones and respect --no-* flags', () => {
+    const dir = createTempDir();
+    const { io, stdoutMessages } = createMockIo();
+
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify(
+        {
+          name: 'scripts-consumer',
+          scripts: {
+            test: 'custom-test',
+          },
+        },
+        null,
+        2,
+      ),
+      'utf8',
+    );
+
+    expect(runCli(['init', '--stack', 'library', '--no-deps'], io, dir)).toBe(0);
+    expect(stdoutMessages.some((msg) => msg.startsWith('Added scripts:'))).toBe(true);
+
+    const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts.test).toBe('custom-test');
+    expect(pkg.scripts['test:watch']).toBe('vitest');
+    expect(pkg.scripts.build).toBe('tsc -p tsconfig.build.json');
+    expect(pkg.scripts.typecheck).toBe('tsc --noEmit');
+    expect(pkg.scripts.lint).toContain('eslint . && markdownlint-cli2');
+    expect(pkg.scripts.format).toBe('prettier --check .');
+    expect(pkg.scripts.prepare).toBe('husky');
+
+    // --no-markdownlint keeps eslint-only lint scripts
+    const eslintOnlyDir = createTempDir();
+    const eslintOnlyIo = createMockIo();
+    writeFileSync(path.join(eslintOnlyDir, 'package.json'), '{"name":"eslint-only"}\n', 'utf8');
+    expect(
+      runCli(
+        ['init', '--stack', 'angular', '--no-deps', '--no-markdownlint'],
+        eslintOnlyIo.io,
+        eslintOnlyDir,
+      ),
+    ).toBe(0);
+    const eslintOnlyPkg = JSON.parse(
+      readFileSync(path.join(eslintOnlyDir, 'package.json'), 'utf8'),
+    ) as { scripts: Record<string, string> };
+    expect(eslintOnlyPkg.scripts.lint).toBe('eslint .');
+    expect(eslintOnlyPkg.scripts['lint:fix']).toBe('eslint . --fix');
+
+    // --no-eslint keeps markdownlint-only lint scripts
+    const mdOnlyDir = createTempDir();
+    const mdOnlyIo = createMockIo();
+    writeFileSync(path.join(mdOnlyDir, 'package.json'), '{"name":"md-only"}\n', 'utf8');
+    expect(
+      runCli(['init', '--stack', 'angular', '--no-deps', '--no-eslint'], mdOnlyIo.io, mdOnlyDir),
+    ).toBe(0);
+    const mdOnlyPkg = JSON.parse(readFileSync(path.join(mdOnlyDir, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    expect(mdOnlyPkg.scripts.lint).toContain('markdownlint-cli2 --config');
+    expect(mdOnlyPkg.scripts['lint:fix']).toContain('markdownlint-cli2 --fix --config');
   });
 
   it('should handle help, unknown arguments, missing/unknown commands, and invalid stacks', () => {
