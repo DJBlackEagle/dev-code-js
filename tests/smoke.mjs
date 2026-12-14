@@ -21,6 +21,7 @@ const EXPECTED_CLI_FILES = [
   'commitlint.config.js',
   '.lintstagedrc.js',
   '.markdownlint-cli2.jsonc',
+  '.editorconfig',
   'vitest.config.ts',
 ];
 

@@ -17,6 +17,7 @@ const EXPECTED_HELP_TEXT = [
   '  --no-lint-staged    Skip generating .lintstagedrc.js',
   '  --no-markdownlint   Skip generating .markdownlint-cli2.jsonc',
   '  --no-vitest         Skip generating vitest.config.ts',
+  '  --no-editorconfig   Skip generating .editorconfig',
   '  -h, --help          Show this help message',
 ].join('\n');
 
@@ -67,6 +68,9 @@ describe('CLI Init (init.ts)', () => {
     expect(prettierIgnoreContent).toContain('pnpm-lock.yaml');
     expect(prettierIgnoreContent).toContain('package-lock.json');
     expect(prettierIgnoreContent).toContain('yarn.lock');
+    expect(readFileSync(path.join(libraryDir, '.editorconfig'), 'utf8')).toContain(
+      'indent_size = 2',
+    );
     expect(libraryIo.stdoutMessages[0]).toContain('Created (library):');
 
     const nestjsDir = createTempDir();
@@ -102,7 +106,7 @@ describe('CLI Init (init.ts)', () => {
 
     expect(runCli(['init', '--stack', 'library'], io, dir)).toBe(0);
     expect(stdoutMessages[0]).toBe(
-      'Created (library): tsconfig.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, vitest.config.ts',
+      'Created (library): tsconfig.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
     );
 
     writeFileSync(path.join(dir, 'prettier.config.mjs'), '// custom\n', 'utf8');
@@ -110,7 +114,7 @@ describe('CLI Init (init.ts)', () => {
     stdoutMessages.length = 0;
     expect(runCli(['init', '--stack=library'], io, dir)).toBe(0);
     expect(stdoutMessages[0]).toBe(
-      'Skipped (already exists): tsconfig.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, vitest.config.ts',
+      'Skipped (already exists): tsconfig.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
     );
     expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toBe('// custom\n');
 
@@ -137,7 +141,15 @@ describe('CLI Init (init.ts)', () => {
 
     expect(
       runCli(
-        ['init', '--stack', 'library', '--no-prettier', '--no-commitlint', '--no-vitest'],
+        [
+          'init',
+          '--stack',
+          'library',
+          '--no-prettier',
+          '--no-commitlint',
+          '--no-vitest',
+          '--no-editorconfig',
+        ],
         partialIo.io,
         partialDir,
       ),
@@ -150,6 +162,7 @@ describe('CLI Init (init.ts)', () => {
     expect(existsSync(path.join(partialDir, '.prettierignore'))).toBe(false);
     expect(existsSync(path.join(partialDir, 'commitlint.config.js'))).toBe(false);
     expect(existsSync(path.join(partialDir, 'vitest.config.ts'))).toBe(false);
+    expect(existsSync(path.join(partialDir, '.editorconfig'))).toBe(false);
 
     const emptyDir = createTempDir();
     const emptyIo = createMockIo();
@@ -167,6 +180,7 @@ describe('CLI Init (init.ts)', () => {
           '--no-lint-staged',
           '--no-markdownlint',
           '--no-vitest',
+          '--no-editorconfig',
         ],
         emptyIo.io,
         emptyDir,

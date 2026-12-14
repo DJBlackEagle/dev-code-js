@@ -6,7 +6,14 @@ const SUPPORTED_STACKS = ['library', 'nestjs', 'angular'] as const;
 type StackType = (typeof SUPPORTED_STACKS)[number];
 
 type ToolFlagKey =
-  'tsconfig' | 'eslint' | 'prettier' | 'commitlint' | 'lintStaged' | 'markdownlint' | 'vitest';
+  | 'tsconfig'
+  | 'eslint'
+  | 'prettier'
+  | 'commitlint'
+  | 'lintStaged'
+  | 'markdownlint'
+  | 'vitest'
+  | 'editorconfig';
 
 const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-tsconfig': 'tsconfig',
@@ -16,6 +23,7 @@ const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-lint-staged': 'lintStaged',
   '--no-markdownlint': 'markdownlint',
   '--no-vitest': 'vitest',
+  '--no-editorconfig': 'editorconfig',
 };
 
 interface InitOptions {
@@ -66,7 +74,24 @@ const HELP_TEXT = [
   '  --no-lint-staged    Skip generating .lintstagedrc.js',
   '  --no-markdownlint   Skip generating .markdownlint-cli2.jsonc',
   '  --no-vitest         Skip generating vitest.config.ts',
+  '  --no-editorconfig   Skip generating .editorconfig',
   '  -h, --help          Show this help message',
+].join('\n');
+
+const EDITORCONFIG_TEMPLATE = [
+  'root = true',
+  '',
+  '[*]',
+  'indent_style = space',
+  'indent_size = 2',
+  'end_of_line = lf',
+  'charset = utf-8',
+  'trim_trailing_whitespace = true',
+  'insert_final_newline = true',
+  '',
+  '[*.md]',
+  'trim_trailing_whitespace = false',
+  '',
 ].join('\n');
 
 const PRETTIERIGNORE_TEMPLATE = [
@@ -148,6 +173,9 @@ function getTemplatesForStack(
   if (!skip.markdownlint) {
     templates['.markdownlint-cli2.jsonc'] = MARKDOWNLINT_TEMPLATE;
   }
+  if (!skip.editorconfig) {
+    templates['.editorconfig'] = EDITORCONFIG_TEMPLATE;
+  }
 
   if (!skip.vitest) {
     if (stack === 'library') {
@@ -203,6 +231,7 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       lintStaged: false,
       markdownlint: false,
       vitest: false,
+      editorconfig: false,
     },
   };
 
