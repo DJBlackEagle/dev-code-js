@@ -101,6 +101,12 @@ pnpm dlx @djblackeagle/dev-config-js init --stack library
 # add --no-scripts to skip adding missing standard scripts to package.json
 ```
 
+`init` creates `tsconfig*.json`, `eslint.config.js`, `prettier.config.mjs`, `.prettierignore`, `commitlint.config.js`,
+`.lintstagedrc.js`, `.markdownlint-cli2.jsonc`, `.editorconfig`, `.husky/pre-commit`, `.husky/commit-msg`, and (for
+`library` / `nestjs`) `vitest.config.ts`. If a `package.json` exists in the target directory, it also appends missing
+`devDependencies` and standard `scripts` without overwriting existing entries (unless `--no-deps` or `--no-scripts`
+is passed).
+
 ### TypeScript (`tsconfig`) Presets
 
 Extend one of the modular TypeScript presets in your project's `tsconfig.json`:
