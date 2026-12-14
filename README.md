@@ -396,7 +396,8 @@ projects across all three supported stacks.
        "outDir": "./dist",
        "rootDir": ".",
      },
-     "include": ["src/**/*", "tests/**/*", "eslint.config.js", "vitest.config.ts"],
+     "include": ["src/**/*", "tests/**/*"],
+     "exclude": ["node_modules", "dist", "coverage"],
    }
    ```
 
@@ -407,9 +408,20 @@ projects across all three supported stacks.
      "extends": "./tsconfig.json",
      "compilerOptions": {
        "rootDir": "./src",
+       "outDir": "./dist",
+       "noEmit": false,
      },
      "include": ["src/**/*"],
-     "exclude": ["node_modules", "dist", "coverage", "**/*.spec.ts", "**/*.test.ts"],
+     "exclude": [
+       "node_modules",
+       "dist",
+       "coverage",
+       "tests",
+       "**/*.spec.ts",
+       "**/*.test.ts",
+       "eslint.config.js",
+       "vitest.config.ts",
+     ],
    }
    ```
 
