@@ -5,12 +5,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runCli, type CliIo } from './init.js';
 
 const EXPECTED_HELP_TEXT = [
-  'Usage: dev-config-js init --stack <library|nestjs|angular> [--force]',
+  'Usage: dev-config-js init --stack <library|nestjs|angular> [options]',
   '',
   'Options:',
-  '  --stack <stack>   Target stack preset (library, nestjs, angular)',
-  '  -f, --force       Overwrite existing configuration files',
-  '  -h, --help        Show this help message',
+  '  --stack <stack>     Target stack preset (library, nestjs, angular)',
+  '  -f, --force         Overwrite existing configuration files',
+  '  --no-tsconfig       Skip generating tsconfig.json',
+  '  --no-eslint         Skip generating eslint.config.js',
+  '  --no-prettier       Skip generating prettier.config.mjs and .prettierignore',
+  '  --no-commitlint     Skip generating commitlint.config.js',
+  '  --no-lint-staged    Skip generating .lintstagedrc.js',
+  '  --no-markdownlint   Skip generating .markdownlint-cli2.jsonc',
+  '  --no-vitest         Skip generating vitest.config.ts',
+  '  -h, --help          Show this help message',
 ].join('\n');
 
 describe('CLI Init (init.ts)', () => {
@@ -122,6 +129,50 @@ describe('CLI Init (init.ts)', () => {
     expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toContain(
       '@djblackeagle/dev-config-js/prettier',
     );
+  });
+
+  it('should support --no-<tool> opt-out flags and handle skipping all files', () => {
+    const partialDir = createTempDir();
+    const partialIo = createMockIo();
+
+    expect(
+      runCli(
+        ['init', '--stack', 'library', '--no-prettier', '--no-commitlint', '--no-vitest'],
+        partialIo.io,
+        partialDir,
+      ),
+    ).toBe(0);
+    expect(existsSync(path.join(partialDir, 'tsconfig.json'))).toBe(true);
+    expect(existsSync(path.join(partialDir, 'eslint.config.js'))).toBe(true);
+    expect(existsSync(path.join(partialDir, '.lintstagedrc.js'))).toBe(true);
+    expect(existsSync(path.join(partialDir, '.markdownlint-cli2.jsonc'))).toBe(true);
+    expect(existsSync(path.join(partialDir, 'prettier.config.mjs'))).toBe(false);
+    expect(existsSync(path.join(partialDir, '.prettierignore'))).toBe(false);
+    expect(existsSync(path.join(partialDir, 'commitlint.config.js'))).toBe(false);
+    expect(existsSync(path.join(partialDir, 'vitest.config.ts'))).toBe(false);
+
+    const emptyDir = createTempDir();
+    const emptyIo = createMockIo();
+
+    expect(
+      runCli(
+        [
+          'init',
+          '--stack',
+          'library',
+          '--no-tsconfig',
+          '--no-eslint',
+          '--no-prettier',
+          '--no-commitlint',
+          '--no-lint-staged',
+          '--no-markdownlint',
+          '--no-vitest',
+        ],
+        emptyIo.io,
+        emptyDir,
+      ),
+    ).toBe(0);
+    expect(emptyIo.stdoutMessages).toEqual(['No files selected to scaffold.']);
   });
 
   it('should handle help, unknown arguments, missing/unknown commands, and invalid stacks', () => {
