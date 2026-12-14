@@ -15,6 +15,8 @@ const repoRoot = path.resolve(import.meta.dirname, '..');
 
 const EXPECTED_CLI_FILES = [
   'tsconfig.json',
+  'tsconfig.build.json',
+  'tsconfig.eslint.json',
   'eslint.config.js',
   'prettier.config.mjs',
   '.prettierignore',
@@ -151,6 +153,7 @@ function main() {
     createConsumerProject(consumerDir, tarballPath, consumerEnv);
 
     run('pnpm', ['exec', 'tsc', '--noEmit'], consumerDir, consumerEnv);
+    run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.build.json'], consumerDir, consumerEnv);
     run('pnpm', ['exec', 'eslint', '.'], consumerDir, consumerEnv);
     run('pnpm', ['exec', 'prettier', '--check', '.'], consumerDir, consumerEnv);
     run('pnpm', ['exec', 'vitest', 'run'], consumerDir, consumerEnv);

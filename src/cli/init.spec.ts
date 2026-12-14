@@ -10,7 +10,7 @@ const EXPECTED_HELP_TEXT = [
   'Options:',
   '  --stack <stack>     Target stack preset (library, nestjs, angular)',
   '  -f, --force         Overwrite existing configuration files',
-  '  --no-tsconfig       Skip generating tsconfig.json',
+  '  --no-tsconfig       Skip generating tsconfig*.json files',
   '  --no-eslint         Skip generating eslint.config.js',
   '  --no-prettier       Skip generating prettier.config.mjs and .prettierignore',
   '  --no-commitlint     Skip generating commitlint.config.js',
@@ -58,6 +58,12 @@ describe('CLI Init (init.ts)', () => {
     expect(readFileSync(path.join(libraryDir, 'tsconfig.json'), 'utf8')).toContain(
       'tsconfig/library.json',
     );
+    expect(readFileSync(path.join(libraryDir, 'tsconfig.build.json'), 'utf8')).toContain(
+      '"**/*.spec.ts"',
+    );
+    expect(readFileSync(path.join(libraryDir, 'tsconfig.eslint.json'), 'utf8')).toContain(
+      '"vitest.config.ts"',
+    );
     expect(readFileSync(path.join(libraryDir, 'eslint.config.js'), 'utf8')).toContain(
       'eslintPresets.library',
     );
@@ -79,6 +85,8 @@ describe('CLI Init (init.ts)', () => {
     expect(readFileSync(path.join(nestjsDir, 'tsconfig.json'), 'utf8')).toContain(
       'tsconfig/nestjs.json',
     );
+    expect(existsSync(path.join(nestjsDir, 'tsconfig.build.json'))).toBe(true);
+    expect(existsSync(path.join(nestjsDir, 'tsconfig.eslint.json'))).toBe(true);
     expect(readFileSync(path.join(nestjsDir, 'eslint.config.js'), 'utf8')).toContain(
       'eslintPresets.nestjs',
     );
@@ -91,8 +99,12 @@ describe('CLI Init (init.ts)', () => {
     const angularIo = createMockIo();
     expect(runCli(['init', '--stack', 'angular'], angularIo.io, angularDir)).toBe(0);
     expect(existsSync(path.join(angularDir, 'vitest.config.ts'))).toBe(false);
+    expect(existsSync(path.join(angularDir, 'tsconfig.build.json'))).toBe(false);
     expect(readFileSync(path.join(angularDir, 'tsconfig.json'), 'utf8')).toContain(
       'tsconfig/angular.json',
+    );
+    expect(readFileSync(path.join(angularDir, 'tsconfig.eslint.json'), 'utf8')).not.toContain(
+      'vitest.config.ts',
     );
     expect(readFileSync(path.join(angularDir, 'eslint.config.js'), 'utf8')).toContain(
       'eslintPresets.angular',
@@ -106,7 +118,7 @@ describe('CLI Init (init.ts)', () => {
 
     expect(runCli(['init', '--stack', 'library'], io, dir)).toBe(0);
     expect(stdoutMessages[0]).toBe(
-      'Created (library): tsconfig.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
+      'Created (library): tsconfig.json, tsconfig.build.json, tsconfig.eslint.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
     );
 
     writeFileSync(path.join(dir, 'prettier.config.mjs'), '// custom\n', 'utf8');
@@ -114,7 +126,7 @@ describe('CLI Init (init.ts)', () => {
     stdoutMessages.length = 0;
     expect(runCli(['init', '--stack=library'], io, dir)).toBe(0);
     expect(stdoutMessages[0]).toBe(
-      'Skipped (already exists): tsconfig.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
+      'Skipped (already exists): tsconfig.json, tsconfig.build.json, tsconfig.eslint.json, eslint.config.js, prettier.config.mjs, .prettierignore, commitlint.config.js, .lintstagedrc.js, .markdownlint-cli2.jsonc, .editorconfig, vitest.config.ts',
     );
     expect(readFileSync(path.join(dir, 'prettier.config.mjs'), 'utf8')).toBe('// custom\n');
 
@@ -155,6 +167,8 @@ describe('CLI Init (init.ts)', () => {
       ),
     ).toBe(0);
     expect(existsSync(path.join(partialDir, 'tsconfig.json'))).toBe(true);
+    expect(existsSync(path.join(partialDir, 'tsconfig.build.json'))).toBe(true);
+    expect(existsSync(path.join(partialDir, 'tsconfig.eslint.json'))).toBe(true);
     expect(existsSync(path.join(partialDir, 'eslint.config.js'))).toBe(true);
     expect(existsSync(path.join(partialDir, '.lintstagedrc.js'))).toBe(true);
     expect(existsSync(path.join(partialDir, '.markdownlint-cli2.jsonc'))).toBe(true);
