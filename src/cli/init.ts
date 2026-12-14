@@ -25,7 +25,8 @@ type ToolFlagKey =
   | 'vitest'
   | 'editorconfig'
   | 'husky'
-  | 'deps';
+  | 'deps'
+  | 'scripts';
 
 const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-tsconfig': 'tsconfig',
@@ -38,6 +39,7 @@ const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-editorconfig': 'editorconfig',
   '--no-husky': 'husky',
   '--no-deps': 'deps',
+  '--no-scripts': 'scripts',
 };
 
 interface InitOptions {
@@ -51,6 +53,7 @@ interface InitResult {
   created: string[];
   skipped: string[];
   addedDeps: string[];
+  addedScripts: string[];
 }
 
 interface ParsedCliArgs {
@@ -92,6 +95,7 @@ const HELP_TEXT = [
   '  --no-editorconfig   Skip generating .editorconfig',
   '  --no-husky          Skip generating .husky/pre-commit and .husky/commit-msg',
   '  --no-deps           Skip adding missing devDependencies to package.json',
+  '  --no-scripts        Skip adding missing standard scripts to package.json',
   '  -h, --help          Show this help message',
 ].join('\n');
 
@@ -372,13 +376,63 @@ function getDesiredPackageNames(
   return packages;
 }
 
-function addMissingDevDependencies(
+function getDesiredScripts(
+  stack: StackType,
+  skip: Partial<Record<ToolFlagKey, boolean>>,
+): Record<string, string> {
+  const scripts: Record<string, string> = {};
+  const markdownlintConfigArg =
+    '--config node_modules/@djblackeagle/dev-config-js/dist/markdownlint/index.jsonc';
+
+  if (!skip.husky && (!skip.lintStaged || !skip.commitlint)) {
+    scripts.prepare = 'husky';
+  }
+  if (!skip.tsconfig) {
+    if (stack === 'library' || stack === 'nestjs') {
+      scripts.build = 'tsc -p tsconfig.build.json';
+    }
+    scripts.typecheck = 'tsc --noEmit';
+  }
+  if (!skip.eslint && !skip.markdownlint) {
+    scripts.lint = `eslint . && markdownlint-cli2 ${markdownlintConfigArg}`;
+    scripts['lint:fix'] = `eslint . --fix && markdownlint-cli2 --fix ${markdownlintConfigArg}`;
+  } else if (!skip.eslint) {
+    scripts.lint = 'eslint .';
+    scripts['lint:fix'] = 'eslint . --fix';
+  } else if (!skip.markdownlint) {
+    scripts.lint = `markdownlint-cli2 ${markdownlintConfigArg}`;
+    scripts['lint:fix'] = `markdownlint-cli2 --fix ${markdownlintConfigArg}`;
+  }
+  if (!skip.prettier) {
+    scripts.format = 'prettier --check .';
+    scripts['format:fix'] = 'prettier --write .';
+  }
+  if (!skip.vitest && (stack === 'library' || stack === 'nestjs')) {
+    scripts.test = 'vitest run --coverage.enabled --coverage.reporter=text';
+    scripts['test:watch'] = 'vitest';
+  }
+
+  return scripts;
+}
+
+function sortStringRecord(record: Record<string, string>): Record<string, string> {
+  const sorted: Record<string, string> = {};
+  for (const key of Object.keys(record).sort()) {
+    const val = record[key];
+    if (val !== undefined) {
+      sorted[key] = val;
+    }
+  }
+  return sorted;
+}
+
+function updatePackageJson(
   cwd: string,
   stack: StackType,
   skip: Partial<Record<ToolFlagKey, boolean>> = {},
-): string[] {
-  if (skip.deps) {
-    return [];
+): { addedDeps: string[]; addedScripts: string[] } {
+  if (skip.deps && skip.scripts) {
+    return { addedDeps: [], addedScripts: [] };
   }
 
   const targetPackagePath = path.join(cwd, 'package.json');
@@ -386,48 +440,64 @@ function addMissingDevDependencies(
   try {
     fd = openSync(targetPackagePath, 'r+');
   } catch {
-    return [];
+    return { addedDeps: [], addedScripts: [] };
   }
 
   try {
     const parsed: unknown = JSON.parse(readFileSync(fd, 'utf8'));
     if (!isRecord(parsed)) {
-      return [];
+      return { addedDeps: [], addedScripts: [] };
     }
 
-    const ownVersions = getOwnPackageVersions();
-    const existingDeps = extractStringRecord(parsed.dependencies);
-    const existingDevDeps = extractStringRecord(parsed.devDependencies);
-    const nextDevDeps: Record<string, string> = { ...existingDevDeps };
-    const added: string[] = [];
+    const addedDeps: string[] = [];
+    const addedScripts: string[] = [];
 
-    for (const pkgName of getDesiredPackageNames(stack, skip)) {
-      if (pkgName in existingDeps || pkgName in existingDevDeps) {
-        continue;
+    if (!skip.deps) {
+      const ownVersions = getOwnPackageVersions();
+      const existingDeps = extractStringRecord(parsed.dependencies);
+      const existingDevDeps = extractStringRecord(parsed.devDependencies);
+      const nextDevDeps: Record<string, string> = { ...existingDevDeps };
+
+      for (const pkgName of getDesiredPackageNames(stack, skip)) {
+        if (pkgName in existingDeps || pkgName in existingDevDeps) {
+          continue;
+        }
+        const versionRange = ownVersions[pkgName];
+        if (versionRange !== undefined) {
+          nextDevDeps[pkgName] = versionRange;
+          addedDeps.push(pkgName);
+        }
       }
-      const versionRange = ownVersions[pkgName];
-      if (versionRange !== undefined) {
-        nextDevDeps[pkgName] = versionRange;
-        added.push(pkgName);
-      }
-    }
 
-    if (added.length === 0) {
-      return [];
-    }
-
-    const sortedDevDeps: Record<string, string> = {};
-    for (const key of Object.keys(nextDevDeps).sort()) {
-      const val = nextDevDeps[key];
-      if (val !== undefined) {
-        sortedDevDeps[key] = val;
+      if (addedDeps.length > 0) {
+        parsed.devDependencies = sortStringRecord(nextDevDeps);
       }
     }
 
-    parsed.devDependencies = sortedDevDeps;
+    if (!skip.scripts) {
+      const existingScripts = extractStringRecord(parsed.scripts);
+      const nextScripts: Record<string, string> = { ...existingScripts };
+
+      for (const [scriptName, command] of Object.entries(getDesiredScripts(stack, skip))) {
+        if (scriptName in existingScripts) {
+          continue;
+        }
+        nextScripts[scriptName] = command;
+        addedScripts.push(scriptName);
+      }
+
+      if (addedScripts.length > 0) {
+        parsed.scripts = sortStringRecord(nextScripts);
+      }
+    }
+
+    if (addedDeps.length === 0 && addedScripts.length === 0) {
+      return { addedDeps: [], addedScripts: [] };
+    }
+
     ftruncateSync(fd, 0);
     writeSync(fd, `${JSON.stringify(parsed, null, 2)}\n`, 0, 'utf8');
-    return added;
+    return { addedDeps, addedScripts };
   } finally {
     closeSync(fd);
   }
@@ -454,9 +524,9 @@ function initProject(options: InitOptions): InitResult {
     created.push(relativePath);
   }
 
-  const addedDeps = addMissingDevDependencies(cwd, stack, skip);
+  const { addedDeps, addedScripts } = updatePackageJson(cwd, stack, skip);
 
-  return { created, skipped, addedDeps };
+  return { created, skipped, addedDeps, addedScripts };
 }
 
 function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
@@ -474,6 +544,7 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       editorconfig: false,
       husky: false,
       deps: false,
+      scripts: false,
     },
   };
 
@@ -549,7 +620,12 @@ function runCli(
     skip: parsed.skip,
   });
 
-  if (result.created.length === 0 && result.skipped.length === 0 && result.addedDeps.length === 0) {
+  if (
+    result.created.length === 0 &&
+    result.skipped.length === 0 &&
+    result.addedDeps.length === 0 &&
+    result.addedScripts.length === 0
+  ) {
     io.stdout('No files selected to scaffold.');
     return 0;
   }
@@ -565,6 +641,9 @@ function runCli(
     io.stdout(
       'Run your package manager install command (e.g. pnpm install, npm install, or yarn install) to install added devDependencies.',
     );
+  }
+  if (result.addedScripts.length > 0) {
+    io.stdout(`Added scripts: ${result.addedScripts.join(', ')}`);
   }
 
   return 0;

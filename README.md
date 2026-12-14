@@ -98,6 +98,7 @@ pnpm dlx @djblackeagle/dev-config-js init --stack library
 # add --force to overwrite existing configuration files
 # add --no-<tool> (e.g. --no-prettier, --no-commitlint, --no-vitest) to skip specific files
 # add --no-deps to skip adding missing devDependencies to package.json
+# add --no-scripts to skip adding missing standard scripts to package.json
 ```
 
 ### TypeScript (`tsconfig`) Presets
