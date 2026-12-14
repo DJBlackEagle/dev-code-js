@@ -17,6 +17,7 @@ const EXPECTED_CLI_FILES = [
   'tsconfig.json',
   'eslint.config.js',
   'prettier.config.mjs',
+  '.prettierignore',
   'commitlint.config.js',
   '.lintstagedrc.js',
   '.markdownlint-cli2.jsonc',
@@ -93,8 +94,6 @@ function createConsumerProject(consumerDir, tarballPath, consumerEnv) {
       throw new Error(`Expected CLI-generated file to exist: ${file}`);
     }
   }
-
-  writeFileSync(path.join(consumerDir, '.prettierignore'), 'pnpm-lock.yaml\n', 'utf8');
 
   writeFileSync(
     path.join(srcDir, 'index.ts'),
