@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const SUPPORTED_STACKS = ['library', 'nestjs', 'angular'] as const;
@@ -13,7 +13,8 @@ type ToolFlagKey =
   | 'lintStaged'
   | 'markdownlint'
   | 'vitest'
-  | 'editorconfig';
+  | 'editorconfig'
+  | 'husky';
 
 const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-tsconfig': 'tsconfig',
@@ -24,6 +25,7 @@ const OPT_OUT_FLAGS: Readonly<Record<string, ToolFlagKey>> = {
   '--no-markdownlint': 'markdownlint',
   '--no-vitest': 'vitest',
   '--no-editorconfig': 'editorconfig',
+  '--no-husky': 'husky',
 };
 
 interface InitOptions {
@@ -75,6 +77,7 @@ const HELP_TEXT = [
   '  --no-markdownlint   Skip generating .markdownlint-cli2.jsonc',
   '  --no-vitest         Skip generating vitest.config.ts',
   '  --no-editorconfig   Skip generating .editorconfig',
+  '  --no-husky          Skip generating .husky/pre-commit and .husky/commit-msg',
   '  -h, --help          Show this help message',
 ].join('\n');
 
@@ -250,6 +253,14 @@ function getTemplatesForStack(
   if (!skip.editorconfig) {
     templates['.editorconfig'] = EDITORCONFIG_TEMPLATE;
   }
+  if (!skip.husky) {
+    if (!skip.lintStaged) {
+      templates['.husky/pre-commit'] = 'npx --no -- lint-staged\n';
+    }
+    if (!skip.commitlint) {
+      templates['.husky/commit-msg'] = 'npx --no -- commitlint --edit "$1"\n';
+    }
+  }
 
   if (!skip.vitest) {
     if (stack === 'library') {
@@ -287,6 +298,9 @@ function initProject(options: InitOptions): InitResult {
 
     mkdirSync(path.dirname(targetPath), { recursive: true });
     writeFileSync(targetPath, content, 'utf8');
+    if (relativePath.startsWith('.husky/')) {
+      chmodSync(targetPath, 0o755);
+    }
     created.push(relativePath);
   }
 
@@ -306,6 +320,7 @@ function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       markdownlint: false,
       vitest: false,
       editorconfig: false,
+      husky: false,
     },
   };
 

@@ -24,6 +24,8 @@ const EXPECTED_CLI_FILES = [
   '.lintstagedrc.js',
   '.markdownlint-cli2.jsonc',
   '.editorconfig',
+  '.husky/pre-commit',
+  '.husky/commit-msg',
   'vitest.config.ts',
 ];
 
