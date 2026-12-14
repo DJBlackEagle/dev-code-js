@@ -67,7 +67,7 @@ const HELP_TEXT = [
   'Options:',
   '  --stack <stack>     Target stack preset (library, nestjs, angular)',
   '  -f, --force         Overwrite existing configuration files',
-  '  --no-tsconfig       Skip generating tsconfig.json',
+  '  --no-tsconfig       Skip generating tsconfig*.json files',
   '  --no-eslint         Skip generating eslint.config.js',
   '  --no-prettier       Skip generating prettier.config.mjs and .prettierignore',
   '  --no-commitlint     Skip generating commitlint.config.js',
@@ -127,14 +127,84 @@ function isStackType(value: string): value is StackType {
 }
 
 function getTsConfigTemplate(stack: StackType): string {
+  if (stack === 'angular') {
+    return [
+      '{',
+      '  "$schema": "https://json.schemastore.org/tsconfig",',
+      '  "extends": "@djblackeagle/dev-config-js/tsconfig/angular.json"',
+      '}',
+      '',
+    ].join('\n');
+  }
+
   return [
     '{',
+    '  "$schema": "https://json.schemastore.org/tsconfig",',
     `  "extends": "@djblackeagle/dev-config-js/tsconfig/${stack}.json",`,
     '  "compilerOptions": {',
     '    "outDir": "./dist",',
-    '    "rootDir": "./src"',
+    '    "rootDir": "."',
     '  },',
-    '  "include": ["src"]',
+    '  "include": ["src/**/*", "tests/**/*"],',
+    '  "exclude": ["node_modules", "dist", "coverage"]',
+    '}',
+    '',
+  ].join('\n');
+}
+
+function getTsConfigBuildTemplate(): string {
+  return [
+    '{',
+    '  "$schema": "https://json.schemastore.org/tsconfig",',
+    '  "extends": "./tsconfig.json",',
+    '  "compilerOptions": {',
+    '    "rootDir": "./src",',
+    '    "outDir": "./dist",',
+    '    "noEmit": false',
+    '  },',
+    '  "include": ["src/**/*"],',
+    '  "exclude": [',
+    '    "node_modules",',
+    '    "dist",',
+    '    "coverage",',
+    '    "tests",',
+    '    "**/*.spec.ts",',
+    '    "**/*.test.ts",',
+    '    "eslint.config.js",',
+    '    "vitest.config.ts"',
+    '  ]',
+    '}',
+    '',
+  ].join('\n');
+}
+
+function getTsConfigEslintTemplate(stack: StackType): string {
+  const includeEntries = [
+    '"src/**/*"',
+    '"tests/**/*"',
+    '".lintstagedrc.js"',
+    '"commitlint.config.js"',
+    '"eslint.config.js"',
+  ];
+
+  if (stack !== 'angular') {
+    includeEntries.push('"vitest.config.ts"');
+  }
+
+  return [
+    '{',
+    '  "$schema": "https://json.schemastore.org/tsconfig",',
+    '  "extends": "./tsconfig.json",',
+    '  "compilerOptions": {',
+    '    "noEmit": true,',
+    '    "allowJs": true',
+    '  },',
+    '  "include": [',
+    ...includeEntries.map((entry, index) =>
+      index < includeEntries.length - 1 ? `    ${entry},` : `    ${entry}`,
+    ),
+    '  ],',
+    '  "exclude": ["node_modules", "dist", "coverage"]',
     '}',
     '',
   ].join('\n');
@@ -148,6 +218,10 @@ function getTemplatesForStack(
 
   if (!skip.tsconfig) {
     templates['tsconfig.json'] = getTsConfigTemplate(stack);
+    if (stack === 'library' || stack === 'nestjs') {
+      templates['tsconfig.build.json'] = getTsConfigBuildTemplate();
+    }
+    templates['tsconfig.eslint.json'] = getTsConfigEslintTemplate(stack);
   }
   if (!skip.eslint) {
     templates['eslint.config.js'] = [
