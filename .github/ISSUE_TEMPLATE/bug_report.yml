@@ -17,6 +17,7 @@ body:
       label: Affected Module / Preset
       description: Which configuration module is affected by this issue?
       options:
+        - cli
         - tsconfig
         - eslint
         - prettier
