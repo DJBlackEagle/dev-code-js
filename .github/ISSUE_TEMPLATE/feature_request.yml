@@ -17,6 +17,7 @@ body:
       label: Target Module / Preset
       description: Which configuration module does this request relate to?
       options:
+        - cli
         - tsconfig
         - eslint
         - prettier
