@@ -121,6 +121,9 @@
 - name: 'wontfix'
   color: cfd3d7
   description: 'This will not be worked on.'
+- name: 'rejected'
+  color: d73a4a
+  description: 'Closed without merging or not planned.'
 
 # ============================================================================
 # 5. Community & Automation

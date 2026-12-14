@@ -4,6 +4,7 @@ on:
   issues:
     types:
       - closed
+      - reopened
   pull_request_target:
     types:
       - opened
@@ -58,7 +59,39 @@ jobs:
             if (context.eventName === 'issues') {
               const issue = context.payload.issue;
               const existingLabelNames = new Set(issue.labels.map((label) => label.name));
+
+              if (context.payload.action === 'reopened') {
+                if (existingLabelNames.has('rejected')) {
+                  try {
+                    await github.rest.issues.removeLabel({
+                      owner,
+                      repo,
+                      issue_number: issue.number,
+                      name: 'rejected',
+                    });
+                    core.info(`Removed "rejected" label from issue #${issue.number}.`);
+                  } catch (error) {
+                    if (error.status !== 404) {
+                      throw error;
+                    }
+                  }
+                }
+                return;
+              }
+
               await removeStatusLabels(issue.number, existingLabelNames);
+
+              const skipRejectedLabels = ['duplicate', 'invalid', 'stale', 'wontfix', 'rejected'];
+              const hasSkipLabel = skipRejectedLabels.some((name) => existingLabelNames.has(name));
+              if (issue.state_reason === 'not_planned' && !hasSkipLabel) {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  labels: ['rejected'],
+                });
+                core.info(`Added "rejected" label to issue #${issue.number}.`);
+              }
               return;
             }
 
@@ -73,9 +106,53 @@ jobs:
               'invalid',
               'duplicate',
               'wontfix',
+              'rejected',
             ]);
 
-            const prNumber = context.payload.pull_request.number;
+            const pr = context.payload.pull_request;
+            const prNumber = pr.number;
+            const prLabelNames = new Set(pr.labels.map((label) => label.name));
+
+            if (context.payload.action === 'closed' && !pr.merged) {
+              if (!prLabelNames.has('rejected')) {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number: prNumber,
+                  labels: ['rejected'],
+                });
+                core.info(`Added "rejected" label to PR #${prNumber}.`);
+              }
+              if (prLabelNames.has('in-review')) {
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner,
+                    repo,
+                    issue_number: prNumber,
+                    name: 'in-review',
+                  });
+                  core.info(`Removed "in-review" label from PR #${prNumber}.`);
+                } catch (error) {
+                  if (error.status !== 404) {
+                    throw error;
+                  }
+                }
+              }
+            } else if (context.payload.action === 'reopened' && prLabelNames.has('rejected')) {
+              try {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: prNumber,
+                  name: 'rejected',
+                });
+                core.info(`Removed "rejected" label from PR #${prNumber}.`);
+              } catch (error) {
+                if (error.status !== 404) {
+                  throw error;
+                }
+              }
+            }
 
             const result = await github.graphql(
               `
