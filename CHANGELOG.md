@@ -1,5 +1,38 @@
 # Changelog
 
+## [2.0.0](https://github.com/DJBlackEagle/dev-code-js/compare/1.0.1...2.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* Removes internal DEFAULT_*/JS_TS_FILES/TEST_FILE_PATTERNS/ NESTJS_COVERAGE_EXCLUDE exports and the `presets` alias from `@djblackeagle/dev-config-js/eslint` (`./eslint/*`, `./vitest`, `./vitest/*`). Renames `DEFAULT_IGNORES` to `DEFAULT_ESLINT_IGNORES`, `DEFAULT_JSONC_FILES` to `DEFAULT_ESLINT_JSONC_FILES`, and `DEFAULT_COVERAGE_EXCLUDE` to `DEFAULT_VITEST_COVERAGE_EXCLUDE`.
+
+### Features
+
+* **cli:** add missing devDependencies to package.json during init ([#176](https://github.com/DJBlackEagle/dev-code-js/issues/176)) ([cc78d97](https://github.com/DJBlackEagle/dev-code-js/commit/cc78d97428331e2372c3f63657996da2d7d98664)), closes [#164](https://github.com/DJBlackEagle/dev-code-js/issues/164)
+* **cli:** add missing standard scripts to package.json during init ([#177](https://github.com/DJBlackEagle/dev-code-js/issues/177)) ([289b33d](https://github.com/DJBlackEagle/dev-code-js/commit/289b33d7f73414e23fdf985d91f8d653afa75570)), closes [#166](https://github.com/DJBlackEagle/dev-code-js/issues/166)
+* **cli:** generate .editorconfig during dev-config-js init ([#173](https://github.com/DJBlackEagle/dev-code-js/issues/173)) ([5bab55a](https://github.com/DJBlackEagle/dev-code-js/commit/5bab55a4d547046c95d08a4950343c33bc44a6e6)), closes [#168](https://github.com/DJBlackEagle/dev-code-js/issues/168)
+* **cli:** generate .husky/pre-commit and .husky/commit-msg hooks during init ([#175](https://github.com/DJBlackEagle/dev-code-js/issues/175)) ([034e87a](https://github.com/DJBlackEagle/dev-code-js/commit/034e87ad5d1fa17bfb8d92ec5b3c343b1158685c)), closes [#165](https://github.com/DJBlackEagle/dev-code-js/issues/165)
+* **cli:** generate .prettierignore during dev-config-js init ([#171](https://github.com/DJBlackEagle/dev-code-js/issues/171)) ([ad8dc2f](https://github.com/DJBlackEagle/dev-code-js/commit/ad8dc2ff4aeaebb91d57e08c8070dd126c8b6e80)), closes [#162](https://github.com/DJBlackEagle/dev-code-js/issues/162)
+* **cli:** generate tsconfig.build.json and tsconfig.eslint.json during init ([#174](https://github.com/DJBlackEagle/dev-code-js/issues/174)) ([2802b1f](https://github.com/DJBlackEagle/dev-code-js/commit/2802b1f414737dded3aed07c362462f402413c4e)), closes [#167](https://github.com/DJBlackEagle/dev-code-js/issues/167)
+* **cli:** support --no-&lt;tool&gt; opt-out flags in dev-config-js init ([#172](https://github.com/DJBlackEagle/dev-code-js/issues/172)) ([e1633f4](https://github.com/DJBlackEagle/dev-code-js/commit/e1633f487ea7d623fa58f394a8388ef0857a4298)), closes [#163](https://github.com/DJBlackEagle/dev-code-js/issues/163)
+
+
+### Bug Fixes
+
+* **package:** move eslint and husky to dependencies and document consumer requirements ([#160](https://github.com/DJBlackEagle/dev-code-js/issues/160)) ([7c0c111](https://github.com/DJBlackEagle/dev-code-js/commit/7c0c1110e668d35bb650519b7b4f4a6f577097a8)), closes [#158](https://github.com/DJBlackEagle/dev-code-js/issues/158)
+
+
+### Code Refactoring
+
+* prune internal constant exports, rename kept defaults, and remove presets alias ([#156](https://github.com/DJBlackEagle/dev-code-js/issues/156)) ([8662881](https://github.com/DJBlackEagle/dev-code-js/commit/8662881afee96627088b0c158cc2ab81f9c3ab23)), closes [#155](https://github.com/DJBlackEagle/dev-code-js/issues/155)
+
+
+### Documentation
+
+* fix tsconfig.json allowDefaultProject conflict in README library guide ([#180](https://github.com/DJBlackEagle/dev-code-js/issues/180)) ([2f84dd0](https://github.com/DJBlackEagle/dev-code-js/commit/2f84dd02561fd80efae371acdbbcefc6129b2868)), closes [#178](https://github.com/DJBlackEagle/dev-code-js/issues/178)
+* summarize init scaffolding and package.json updates in README.md ([#181](https://github.com/DJBlackEagle/dev-code-js/issues/181)) ([509dc4b](https://github.com/DJBlackEagle/dev-code-js/commit/509dc4b96a7d6dee3117eb6b01ffeb548d53ab72)), closes [#179](https://github.com/DJBlackEagle/dev-code-js/issues/179)
+
 ## [1.0.1](https://github.com/DJBlackEagle/dev-code-js/compare/1.0.0...1.0.1) (2026-11-17)
 
 
