@@ -103,6 +103,7 @@
     "build:assets:cli": "chmod +x dist/cli/bin.js",
     "build:assets:markdownlint": "mkdir -p dist/markdownlint && cp src/markdownlint/*.jsonc dist/markdownlint/",
     "build:assets:tsconfig": "mkdir -p dist/tsconfig && cp src/tsconfig/*.json dist/tsconfig/",
+    "build:pack": "mkdir -p .tmp && rm -f .tmp/*.tgz && pnpm pack --pack-destination .tmp",
     "clean": "pnpm run clean:build && pnpm run clean:node && pnpm run clean:coverage",
     "clean:build": "rm -rf dist *.tsbuildinfo",
     "clean:coverage": "rm -rf coverage",
@@ -120,7 +121,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "verify:package": "publint --strict && pnpm run verify:types",
-    "verify:types": "rm -rf .tmp && mkdir -p .tmp && pnpm pack --pack-destination .tmp && attw .tmp/*.tgz --profile esm-only --exclude-entrypoints ./markdownlint ./markdownlint/index.jsonc && rm -rf .tmp"
+    "verify:types": "pnpm run build:pack && attw .tmp/*.tgz --profile esm-only --exclude-entrypoints ./markdownlint ./markdownlint/index.jsonc && rm -f .tmp/*.tgz"
   },
   "dependencies": {
     "@commitlint/cli": "^21.2.4",

@@ -6,7 +6,8 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
-.tmp/
+.tmp/*
+!.tmp/.gitkeep
 
 # Logs
 logs/
