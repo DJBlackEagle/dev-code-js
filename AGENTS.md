@@ -108,6 +108,8 @@ assistants (Gemini, Antigravity, etc.) writing, refactoring, or testing code in 
 ├── .husky/
 │   ├── commit-msg                   # Commitlint Git Hook
 │   └── pre-commit                   # Lint-Staged Git Hook
+├── .tmp/
+│   └── .gitkeep                     # Keeps .tmp/ directory for local tarball builds
 ├── .vscode/
 │   └── settings.json                # Workspace Editor & Formatter Settings
 ├── .editorconfig                    # IDE Standardization (LF, 2 Spaces, UTF-8)
@@ -159,6 +161,7 @@ Always execute commands via `pnpm`:
 - **Compile production build:** `pnpm build` (`tsc -p tsconfig.build.json && pnpm run build:assets`, where
   `build:assets` runs modular `build:assets:*` sub-scripts via `pnpm run "/^build:assets:.*/"`, such as
   `build:assets:cli`, `build:assets:markdownlint`, and `build:assets:tsconfig`)
+- **Pack local tarball for testing:** `pnpm build:pack` (packs the `.tgz` tarball into `.tmp/`, run after `pnpm build`)
 - **Verify package exports & dist artifacts:** `pnpm verify:package` (`publint --strict` and `pnpm verify:types` via
   `@arethetypeswrong/cli` (`attw --profile esm-only`), run after `pnpm build`)
 - **Verify TypeScript module resolution:** `pnpm verify:types` (packs tarball via `pnpm pack` and runs `attw`)
