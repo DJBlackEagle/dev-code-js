@@ -157,7 +157,7 @@ Always execute commands via `pnpm`:
 - **Automatically fix lint issues:** `pnpm lint:fix` (`eslint . --fix && markdownlint-cli2 --fix`)
 - **Check formatting:** `pnpm format` (`prettier --check .`)
 - **Apply formatting:** `pnpm format:fix` (`prettier --write .`)
-- **Clean workspace:** `pnpm clean` (executes `clean:build`, `clean:node`, `clean:coverage`)
+- **Clean workspace:** `pnpm clean` (executes `clean:build`, `clean:node`, `clean:coverage`, `clean:tmp`)
 - **Compile production build:** `pnpm build` (`tsc -p tsconfig.build.json && pnpm run build:assets`, where
   `build:assets` runs modular `build:assets:*` sub-scripts via `pnpm run "/^build:assets:.*/"`, such as
   `build:assets:cli`, `build:assets:markdownlint`, and `build:assets:tsconfig`)
