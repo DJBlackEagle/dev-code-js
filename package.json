@@ -86,14 +86,14 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22.0.0"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.15.0",
+      "version": "12.31.0",
       "onFail": "download"
     }
   },
