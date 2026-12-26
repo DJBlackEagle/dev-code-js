@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0](https://github.com/DJBlackEagle/dev-config-js/compare/2.0.1...2.1.0) (2026-12-26)
+
+
+### Features
+
+* **vitest:** add angular vitest preset ([#223](https://github.com/DJBlackEagle/dev-config-js/issues/223)) ([82c2796](https://github.com/DJBlackEagle/dev-config-js/commit/82c27965928ccdee136db372eb403e7bc89cbb77)), refs [#208](https://github.com/DJBlackEagle/dev-config-js/issues/208) [#202](https://github.com/DJBlackEagle/dev-config-js/issues/202)
+
+
+### Bug Fixes
+
+* **cli:** align markdownlint ignores template and docs with preset ([#221](https://github.com/DJBlackEagle/dev-config-js/issues/221)) ([f079c6d](https://github.com/DJBlackEagle/dev-config-js/commit/f079c6d52bf873e37f86c6ca704950796385752c))
+* **cli:** exclude vitest.config.ts in angular tsconfig and test all stacks ([#224](https://github.com/DJBlackEagle/dev-config-js/issues/224)) ([3ec4e85](https://github.com/DJBlackEagle/dev-config-js/commit/3ec4e8507b65a02cea3a0d6e84cf6e9c8d9274f0)), refs [#215](https://github.com/DJBlackEagle/dev-config-js/issues/215)
+
 ## [2.0.1](https://github.com/DJBlackEagle/dev-config-js/compare/2.0.0...2.0.1) (2026-12-26)
 
 
