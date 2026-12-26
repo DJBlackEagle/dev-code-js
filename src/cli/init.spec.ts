@@ -402,6 +402,23 @@ describe('CLI Init (init.ts)', () => {
     ]);
   });
 
+  it('should generate .markdownlint-cli2.jsonc synchronized with src/markdownlint/index.jsonc', () => {
+    const dir = createTempDir();
+    const { io } = createMockIo();
+
+    expect(runCli(['init', '--stack', 'library'], io, dir)).toBe(0);
+
+    const generatedRaw = readFileSync(path.join(dir, '.markdownlint-cli2.jsonc'), 'utf8');
+    const presetRaw = readFileSync(
+      path.resolve(import.meta.dirname, '../markdownlint/index.jsonc'),
+      'utf8',
+    );
+    const parseJsonc = (content: string): unknown =>
+      JSON.parse(content.replace(/^\s*\/\/.*$/gm, ''));
+
+    expect(parseJsonc(generatedRaw)).toEqual(parseJsonc(presetRaw));
+  });
+
   it('should write to process.stdout and process.stderr using default IO', () => {
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);

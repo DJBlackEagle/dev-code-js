@@ -138,7 +138,7 @@ const MARKDOWNLINT_TEMPLATE = [
   '    }',
   '  },',
   '  "globs": ["**/*.md"],',
-  '  "ignores": ["**/node_modules/**", "**/dist/**", "**/coverage/**"]',
+  '  "ignores": ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/.tmp/**", "**/CHANGELOG.md"]',
   '}',
   '',
 ].join('\n');
