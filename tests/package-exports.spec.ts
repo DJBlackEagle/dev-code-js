@@ -7,6 +7,7 @@ import {
   baseConfig,
   commitlintConfig,
   createAngularConfig,
+  createAngularVitestConfig,
   createBaseConfig,
   createCommitlintConfig,
   createCssConfig,
@@ -26,6 +27,7 @@ import {
   packageJsonConfig,
   prettierConfig,
   prettierEslintConfig,
+  vitestAngularConfig,
   vitestBaseConfig,
   vitestConfig,
   vitestNestjsConfig,
@@ -119,6 +121,9 @@ describe('End-to-End Package Verification & Stack Presets', () => {
       '*.{html,scss}': ['prettier --write'],
     });
     expect(angularLintStaged['*.{html,scss}']).toEqual(['prettier --write']);
+    expect(vitestPresets.angular).toBe(vitestAngularConfig);
+    expect(createAngularVitestConfig().test?.environment).toBe('jsdom');
+    expect(createAngularVitestConfig().test?.coverage?.exclude).toContain('src/main.ts');
   });
 
   it('should expose all composable building blocks and factory functions from the root entrypoint', () => {

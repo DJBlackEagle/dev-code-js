@@ -199,18 +199,15 @@ function getTsConfigBuildTemplate(): string {
   ].join('\n');
 }
 
-function getTsConfigEslintTemplate(stack: StackType): string {
+function getTsConfigEslintTemplate(): string {
   const includeEntries = [
     '"src/**/*"',
     '"tests/**/*"',
     '".lintstagedrc.js"',
     '"commitlint.config.js"',
     '"eslint.config.js"',
+    '"vitest.config.ts"',
   ];
-
-  if (stack !== 'angular') {
-    includeEntries.push('"vitest.config.ts"');
-  }
 
   return [
     '{',
@@ -242,7 +239,7 @@ function getTemplatesForStack(
     if (stack === 'library' || stack === 'nestjs') {
       templates['tsconfig.build.json'] = getTsConfigBuildTemplate();
     }
-    templates['tsconfig.eslint.json'] = getTsConfigEslintTemplate(stack);
+    templates['tsconfig.eslint.json'] = getTsConfigEslintTemplate();
   }
   if (!skip.eslint) {
     templates['eslint.config.js'] = [
@@ -293,6 +290,13 @@ function getTemplatesForStack(
         "import { vitestPresets } from '@djblackeagle/dev-config-js/vitest';",
         '',
         'export default vitestPresets.nestjs;',
+        '',
+      ].join('\n');
+    } else {
+      templates['vitest.config.ts'] = [
+        "import { vitestPresets } from '@djblackeagle/dev-config-js/vitest';",
+        '',
+        'export default vitestPresets.angular;',
         '',
       ].join('\n');
     }
@@ -357,7 +361,7 @@ function getDesiredPackageNames(
   if (!skip.prettier) {
     packages.push('prettier');
   }
-  if (!skip.vitest && (stack === 'library' || stack === 'nestjs')) {
+  if (!skip.vitest) {
     packages.push('vitest', '@vitest/coverage-v8');
   }
   if (!skip.markdownlint) {
@@ -407,7 +411,7 @@ function getDesiredScripts(
     scripts.format = 'prettier --check .';
     scripts['format:fix'] = 'prettier --write .';
   }
-  if (!skip.vitest && (stack === 'library' || stack === 'nestjs')) {
+  if (!skip.vitest) {
     scripts.test = 'vitest run --coverage.enabled --coverage.reporter=text';
     scripts['test:watch'] = 'vitest';
   }

@@ -43,8 +43,10 @@ import {
 } from './lint-staged/index.js';
 import { prettierConfig } from './prettier/index.js';
 import {
+  createAngularVitestConfig,
   createNestjsVitestConfig,
   createVitestConfig,
+  vitestAngularConfig,
   vitestBaseConfig,
   vitestNestjsConfig,
   vitestPresets,
@@ -60,6 +62,7 @@ export {
   baseConfig,
   commitlintConfig,
   createAngularConfig,
+  createAngularVitestConfig,
   createBaseConfig,
   createCommitlintConfig,
   createCssConfig,
@@ -79,6 +82,7 @@ export {
   packageJsonConfig,
   prettierConfig,
   prettierEslintConfig,
+  vitestAngularConfig,
   vitestBaseConfig,
   vitestConfig,
   vitestNestjsConfig,

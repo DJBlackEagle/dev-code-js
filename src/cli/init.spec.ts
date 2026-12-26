@@ -109,13 +109,16 @@ describe('CLI Init (init.ts)', () => {
     const angularDir = createTempDir();
     const angularIo = createMockIo();
     expect(runCli(['init', '--stack', 'angular'], angularIo.io, angularDir)).toBe(0);
-    expect(existsSync(path.join(angularDir, 'vitest.config.ts'))).toBe(false);
+    expect(existsSync(path.join(angularDir, 'vitest.config.ts'))).toBe(true);
+    expect(readFileSync(path.join(angularDir, 'vitest.config.ts'), 'utf8')).toContain(
+      'vitestPresets.angular',
+    );
     expect(existsSync(path.join(angularDir, 'tsconfig.build.json'))).toBe(false);
     expect(readFileSync(path.join(angularDir, 'tsconfig.json'), 'utf8')).toContain(
       'tsconfig/angular.json',
     );
-    expect(readFileSync(path.join(angularDir, 'tsconfig.eslint.json'), 'utf8')).not.toContain(
-      'vitest.config.ts',
+    expect(readFileSync(path.join(angularDir, 'tsconfig.eslint.json'), 'utf8')).toContain(
+      '"vitest.config.ts"',
     );
     expect(readFileSync(path.join(angularDir, 'eslint.config.js'), 'utf8')).toContain(
       'eslintPresets.angular',
