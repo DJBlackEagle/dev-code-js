@@ -306,6 +306,6 @@ This guide is based on the [contributing.md][REF_INTERN_URL_CONTRIBUTING_GENERAT
 [REF_INTERN_FILE_MD_README]: ./README.md
 [REF_INTERN_URL_COMMIT_MESSAGE_FORMAT]: https://www.conventionalcommits.org/en/v1.0.0/
 [REF_INTERN_URL_CONTRIBUTING_GENERATOR]: https://contributing.md/generator
-[REF_INTERN_URL_ISSUE_LIST]: https://github.com/DJBlackEagle/dev-code-js/issues
-[REF_INTERN_URL_ISSUE_NEW]: https://github.com/DJBlackEagle/dev-code-js/issues/new
-[REF_INTERN_URL_VULNERABILITY]: https://github.com/DJBlackEagle/dev-code-js/security/advisories/new
+[REF_INTERN_URL_ISSUE_LIST]: https://github.com/DJBlackEagle/dev-config-js/issues
+[REF_INTERN_URL_ISSUE_NEW]: https://github.com/DJBlackEagle/dev-config-js/issues/new
+[REF_INTERN_URL_VULNERABILITY]: https://github.com/DJBlackEagle/dev-config-js/security/advisories/new

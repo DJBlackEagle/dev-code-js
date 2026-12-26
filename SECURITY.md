@@ -9,4 +9,4 @@ privately submit a vulnerability report:
 
 [Report a vulnerability][REF_INTERN_URL_VULNERABILITY]
 
-[REF_INTERN_URL_VULNERABILITY]: https://github.com/DJBlackEagle/dev-code-js/security/advisories/new
+[REF_INTERN_URL_VULNERABILITY]: https://github.com/DJBlackEagle/dev-config-js/security/advisories/new

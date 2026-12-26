@@ -1,4 +1,4 @@
-name: dev-code-js
+name: dev-config-js
 
 services:
   app:
@@ -17,7 +17,7 @@ services:
     volumes:
       - type: bind
         source: ..
-        target: /workspaces/dev-code-js
+        target: /workspaces/dev-config-js
         consistency: cached
       - type: bind
         source: ${AI_CONFIG_HOST}
