@@ -130,4 +130,4 @@ For answers to common questions about this code of conduct, see the FAQ at
 [Mozilla CoC]: https://github.com/mozilla/diversity
 [FAQ]: https://www.contributor-covenant.org/faq
 [translations]: https://www.contributor-covenant.org/translations
-[REF_INTERN_URL_VULNERABILITY]: https://github.com/DJBlackEagle/dev-code-js/security/advisories/new
+[REF_INTERN_URL_VULNERABILITY]: https://github.com/DJBlackEagle/dev-config-js/security/advisories/new

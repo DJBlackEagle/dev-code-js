@@ -2,7 +2,7 @@
   "name": "dev-config-js - Node (18-26)",
   "dockerComposeFile": "docker-compose.yaml",
   "service": "app",
-  "workspaceFolder": "/workspaces/dev-code-js",
+  "workspaceFolder": "/workspaces/dev-config-js",
   "remoteUser": "vscode",
   "initializeCommand": "bash .devcontainer/initializeCommand.sh",
   "postCreateCommand": "bash .devcontainer/postCreateCommand.sh",

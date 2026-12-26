@@ -41,7 +41,7 @@ describe('Commitlint Configuration Preset (commitlintConfig)', () => {
       },
       ignores: [ignoreWip],
       defaultIgnores: true,
-      helpUrl: 'https://github.com/DJBlackEagle/dev-code-js',
+      helpUrl: 'https://github.com/DJBlackEagle/dev-config-js',
     });
 
     expect(customConfig.extends).toEqual(['@commitlint/config-conventional']);
@@ -52,7 +52,7 @@ describe('Commitlint Configuration Preset (commitlintConfig)', () => {
     });
     expect(customConfig.ignores).toEqual([ignoreWip]);
     expect(customConfig.defaultIgnores).toBe(true);
-    expect(customConfig.helpUrl).toBe('https://github.com/DJBlackEagle/dev-code-js');
+    expect(customConfig.helpUrl).toBe('https://github.com/DJBlackEagle/dev-config-js');
   });
 
   it('should stay strictly synchronized with the repository root commitlint.config.js', async () => {

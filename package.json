@@ -4,13 +4,13 @@
   "description": "Centralized, modular TypeScript, ESLint, Prettier, Markdownlint, Vitest, and Git tooling presets for Node.js, NestJS, and Angular.",
   "license": "MIT",
   "author": "DJ BlackEagle",
-  "homepage": "https://github.com/DJBlackEagle/dev-code-js#readme",
+  "homepage": "https://github.com/DJBlackEagle/dev-config-js#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DJBlackEagle/dev-code-js.git"
+    "url": "git+https://github.com/DJBlackEagle/dev-config-js.git"
   },
   "bugs": {
-    "url": "https://github.com/DJBlackEagle/dev-code-js/issues"
+    "url": "https://github.com/DJBlackEagle/dev-config-js/issues"
   },
   "keywords": [
     "config",
