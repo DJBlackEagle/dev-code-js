@@ -87,6 +87,8 @@ assistants (Gemini, Antigravity, etc.) writing, refactoring, or testing code in 
 │   │   ├── nestjs.json              # NestJS TypeScript Preset
 │   │   └── nestjs.spec.ts           # Co-located Unit Spec
 │   ├── vitest/
+│   │   ├── angular.ts               # Angular Vitest Configuration Preset
+│   │   ├── angular.spec.ts          # Co-located Unit Spec
 │   │   ├── base.ts                  # Base Vitest Configuration Preset (Library / Node.js)
 │   │   ├── base.spec.ts             # Co-located Unit Spec
 │   │   ├── index.ts                 # Central Vitest Exports

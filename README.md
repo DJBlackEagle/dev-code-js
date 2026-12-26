@@ -59,6 +59,7 @@ Using `@djblackeagle/dev-config-js` offers several advantages for your projects:
 | `@djblackeagle/dev-config-js/markdownlint`          | markdownlint-cli2 | Shared Markdownlint ruleset (`MD013` 120 chars, standard ignores)                |
 | `@djblackeagle/dev-config-js/vitest`                | Vitest            | Base Node.js / library test & V8 coverage preset (`vitestBaseConfig`)            |
 | `@djblackeagle/dev-config-js/vitest/nestjs`         | Vitest            | NestJS test & V8 coverage preset (`vitestNestjsConfig`)                          |
+| `@djblackeagle/dev-config-js/vitest/angular`        | Vitest            | Angular test & V8 coverage preset (`vitestAngularConfig`, `jsdom` env)           |
 | `@djblackeagle/dev-config-js/commitlint`            | Commitlint        | Conventional Commits preset (`commitlintConfig`, `createCommitlintConfig`)       |
 | `@djblackeagle/dev-config-js/lint-staged`           | lint-staged       | Pre-commit staged files preset (`lintStagedConfig`, `createLintStagedConfig`)    |
 
@@ -102,8 +103,8 @@ pnpm dlx @djblackeagle/dev-config-js init --stack library
 ```
 
 `init` creates `tsconfig*.json`, `eslint.config.js`, `prettier.config.mjs`, `.prettierignore`, `commitlint.config.js`,
-`.lintstagedrc.js`, `.markdownlint-cli2.jsonc`, `.editorconfig`, `.husky/pre-commit`, `.husky/commit-msg`, and (for
-`library` / `nestjs`) `vitest.config.ts`. If a `package.json` exists in the target directory, it also appends missing
+`.lintstagedrc.js`, `.markdownlint-cli2.jsonc`, `.editorconfig`, `.husky/pre-commit`, `.husky/commit-msg`, and
+`vitest.config.ts`. If a `package.json` exists in the target directory, it also appends missing
 `devDependencies` and standard `scripts` without overwriting existing entries (unless `--no-deps` or `--no-scripts`
 is passed).
 
@@ -300,6 +301,17 @@ Use the modular Vitest presets in your project's `vitest.config.ts`:
 
   export default vitestNestjsConfig;
   ```
+
+- **Angular Frontend (`@djblackeagle/dev-config-js/vitest/angular`):**
+
+  ```ts
+  import { vitestAngularConfig } from '@djblackeagle/dev-config-js/vitest/angular';
+
+  export default vitestAngularConfig;
+  ```
+
+  _(Note: `vitestAngularConfig` sets `environment: 'jsdom'`. Install `jsdom` as a `devDependency` in your consumer
+  project when running Vitest directly without overriding `environment`.)_
 
 - **Custom Overrides (`createVitestConfig` / `createNestjsVitestConfig`):**
 
@@ -546,13 +558,20 @@ projects across all three supported stacks.
    }
    ```
 
-3. **Create `eslint.config.js` and `.lintstagedrc.js`:**
+3. **Create `eslint.config.js`, `vitest.config.ts`, and `.lintstagedrc.js`:**
 
    ```js
    // eslint.config.js
    import { eslintPresets } from '@djblackeagle/dev-config-js/eslint';
 
    export default [...eslintPresets.angular];
+   ```
+
+   ```ts
+   // vitest.config.ts
+   import { vitestAngularConfig } from '@djblackeagle/dev-config-js/vitest/angular';
+
+   export default vitestAngularConfig;
    ```
 
    ```js
