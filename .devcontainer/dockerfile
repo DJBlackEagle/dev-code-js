@@ -2,8 +2,8 @@ FROM mcr.microsoft.com/devcontainers/base:ubuntu
 
 # Define build arguments (can be overridden via devcontainer.json)
 ARG NVM_VERSION=v0.39.7
-ARG DEFAULT_NODE_VERSION=24
-ARG NODE_VERSIONS="18 20 22 24 26"
+ARG DEFAULT_NODE_VERSION=26
+ARG NODE_VERSIONS="22 24 26"
 ARG GIT_SIGNING_PUB_KEY=""
 ARG GIT_USER_NAME=""
 ARG GIT_USER_EMAIL=""
