@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/DJBlackEagle/dev-config-js/compare/2.0.0...2.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **package:** update repository URLs and DevContainer paths to dev-config-js ([#198](https://github.com/DJBlackEagle/dev-config-js/issues/198)) ([74f2900](https://github.com/DJBlackEagle/dev-config-js/commit/74f2900ecc941d2732d306271c04498afac751a9)), refs [#197](https://github.com/DJBlackEagle/dev-config-js/issues/197)
+
 ## [2.0.0](https://github.com/DJBlackEagle/dev-config-js/compare/1.0.1...2.0.0) (2026-12-26)
 
 
