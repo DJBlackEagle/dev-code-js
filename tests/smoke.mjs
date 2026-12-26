@@ -13,9 +13,8 @@ import path from 'node:path';
 
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
-const EXPECTED_CLI_FILES = [
+const COMMON_CLI_FILES = [
   'tsconfig.json',
-  'tsconfig.build.json',
   'tsconfig.eslint.json',
   'eslint.config.js',
   'prettier.config.mjs',
@@ -27,6 +26,30 @@ const EXPECTED_CLI_FILES = [
   '.husky/pre-commit',
   '.husky/commit-msg',
   'vitest.config.ts',
+];
+
+const STACK_CONFIGS = [
+  {
+    name: 'library',
+    hasBuildConfig: true,
+    expectedFiles: [...COMMON_CLI_FILES, 'tsconfig.build.json'],
+    extraDevDeps: ['@types/node'],
+    importPath: './index.js',
+  },
+  {
+    name: 'nestjs',
+    hasBuildConfig: true,
+    expectedFiles: [...COMMON_CLI_FILES, 'tsconfig.build.json'],
+    extraDevDeps: ['@types/node'],
+    importPath: './index.js',
+  },
+  {
+    name: 'angular',
+    hasBuildConfig: false,
+    expectedFiles: COMMON_CLI_FILES,
+    extraDevDeps: ['jsdom'],
+    importPath: './index',
+  },
 ];
 
 const repoNodeModules = path.join(repoRoot, 'node_modules');
@@ -62,14 +85,14 @@ function getRepoTypescriptRange() {
   return pkg.devDependencies?.typescript ?? '^6.0.3';
 }
 
-function createConsumerProject(consumerDir, tarballPath, consumerEnv) {
+function createConsumerProject(consumerDir, stack, tarballPath, consumerEnv) {
   const srcDir = path.join(consumerDir, 'src');
   mkdirSync(srcDir, { recursive: true });
 
   writeJson(path.join(consumerDir, 'package.json'), {
-    name: 'dev-config-js-smoke-consumer',
+    name: `dev-config-js-smoke-${stack.name}`,
     version: '0.0.0',
-    description: 'Minimal consumer project for smoke testing.',
+    description: `Minimal ${stack.name} consumer project for smoke testing.`,
     private: true,
     type: 'module',
   });
@@ -82,7 +105,7 @@ function createConsumerProject(consumerDir, tarballPath, consumerEnv) {
       'add',
       '-D',
       `typescript@${typescriptRange}`,
-      '@types/node',
+      ...stack.extraDevDeps,
       'eslint',
       'prettier',
       'vitest',
@@ -92,11 +115,11 @@ function createConsumerProject(consumerDir, tarballPath, consumerEnv) {
     consumerDir,
     consumerEnv,
   );
-  run('pnpm', ['exec', 'dev-config-js', 'init', '--stack', 'library'], consumerDir, consumerEnv);
+  run('pnpm', ['exec', 'dev-config-js', 'init', '--stack', stack.name], consumerDir, consumerEnv);
 
-  for (const file of EXPECTED_CLI_FILES) {
+  for (const file of stack.expectedFiles) {
     if (!existsSync(path.join(consumerDir, file))) {
-      throw new Error(`Expected CLI-generated file to exist: ${file}`);
+      throw new Error(`[${stack.name}] Expected CLI-generated file to exist: ${file}`);
     }
   }
 
@@ -117,7 +140,7 @@ function createConsumerProject(consumerDir, tarballPath, consumerEnv) {
     path.join(srcDir, 'index.spec.ts'),
     [
       "import { describe, expect, it } from 'vitest';",
-      "import { greet } from './index.js';",
+      `import { greet } from '${stack.importPath}';`,
       '',
       "describe('greet', () => {",
       "  it('returns a greeting message', () => {",
@@ -131,15 +154,39 @@ function createConsumerProject(consumerDir, tarballPath, consumerEnv) {
 
   writeFileSync(
     path.join(consumerDir, 'README.md'),
-    '# Smoke Consumer\n\nMinimal consumer project for smoke testing.\n',
+    `# Smoke Consumer (${stack.name})\n\nMinimal ${stack.name} consumer project for smoke testing.\n`,
     'utf8',
+  );
+}
+
+function verifyStack(tempRoot, stack, tarballPath, consumerEnv) {
+  process.stdout.write(`\n=== Smoke testing stack: ${stack.name} ===\n`);
+  const consumerDir = path.join(tempRoot, `consumer-${stack.name}`);
+  createConsumerProject(consumerDir, stack, tarballPath, consumerEnv);
+
+  run('pnpm', ['exec', 'tsc', '--noEmit'], consumerDir, consumerEnv);
+  if (stack.hasBuildConfig) {
+    run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.build.json'], consumerDir, consumerEnv);
+  }
+  run('pnpm', ['exec', 'eslint', '.'], consumerDir, consumerEnv);
+  run('pnpm', ['exec', 'prettier', '--check', '.'], consumerDir, consumerEnv);
+  run('pnpm', ['exec', 'vitest', 'run'], consumerDir, consumerEnv);
+  run(
+    'pnpm',
+    [
+      'exec',
+      'markdownlint-cli2',
+      '--config',
+      'node_modules/@djblackeagle/dev-config-js/dist/markdownlint/index.jsonc',
+    ],
+    consumerDir,
+    consumerEnv,
   );
 }
 
 function main() {
   const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'dev-config-js-smoke-'));
   const packDir = path.join(tempRoot, 'pack');
-  const consumerDir = path.join(tempRoot, 'consumer');
 
   try {
     mkdirSync(packDir, { recursive: true });
@@ -152,26 +199,12 @@ function main() {
 
     const tarballPath = path.join(packDir, tarballs[0]);
     const consumerEnv = getIsolatedConsumerEnv();
-    createConsumerProject(consumerDir, tarballPath, consumerEnv);
 
-    run('pnpm', ['exec', 'tsc', '--noEmit'], consumerDir, consumerEnv);
-    run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.build.json'], consumerDir, consumerEnv);
-    run('pnpm', ['exec', 'eslint', '.'], consumerDir, consumerEnv);
-    run('pnpm', ['exec', 'prettier', '--check', '.'], consumerDir, consumerEnv);
-    run('pnpm', ['exec', 'vitest', 'run'], consumerDir, consumerEnv);
-    run(
-      'pnpm',
-      [
-        'exec',
-        'markdownlint-cli2',
-        '--config',
-        'node_modules/@djblackeagle/dev-config-js/dist/markdownlint/index.jsonc',
-      ],
-      consumerDir,
-      consumerEnv,
-    );
+    for (const stack of STACK_CONFIGS) {
+      verifyStack(tempRoot, stack, tarballPath, consumerEnv);
+    }
 
-    process.stdout.write('Consumer smoke test passed!\n');
+    process.stdout.write('\nAll consumer smoke tests passed (library, nestjs, angular)!\n');
   } finally {
     rmSync(tempRoot, { recursive: true, force: true });
   }

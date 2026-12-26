@@ -152,7 +152,8 @@ function getTsConfigTemplate(stack: StackType): string {
     return [
       '{',
       '  "$schema": "https://json.schemastore.org/tsconfig",',
-      '  "extends": "@djblackeagle/dev-config-js/tsconfig/angular.json"',
+      '  "extends": "@djblackeagle/dev-config-js/tsconfig/angular.json",',
+      '  "exclude": ["node_modules", "dist", "coverage", "vitest.config.ts"]',
       '}',
       '',
     ].join('\n');
