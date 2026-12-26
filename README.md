@@ -271,7 +271,13 @@ Or extend/copy the preset in your project's `.markdownlint-cli2.jsonc`:
     },
   },
   "globs": ["**/*.md"],
-  "ignores": ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/.tmp/**"],
+  "ignores": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/.tmp/**",
+    "**/CHANGELOG.md",
+  ],
 }
 ```
 
