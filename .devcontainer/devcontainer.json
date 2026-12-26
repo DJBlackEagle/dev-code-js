@@ -1,5 +1,5 @@
 {
-  "name": "dev-config-js - Node (18-26)",
+  "name": "dev-config-js - Node (22-26)",
   "dockerComposeFile": "docker-compose.yaml",
   "service": "app",
   "workspaceFolder": "/workspaces/dev-config-js",

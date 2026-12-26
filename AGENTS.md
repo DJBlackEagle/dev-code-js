@@ -7,7 +7,7 @@ assistants (Gemini, Antigravity, etc.) writing, refactoring, or testing code in 
 
 ## 1. Tech Stack & Runtime Environment
 
-- **Runtime:** Node.js 24 (LTS) in a DevContainer environment
+- **Runtime:** Node.js 26 (LTS) in a DevContainer environment
 - **Package Manager:** `pnpm` (exclusively use `pnpm` – never `npm` or `yarn`)
 - **Module System:** Pure ECMAScript Modules (`"type": "module"` in `package.json`)
 - **Language:** TypeScript 6 (`^6.0.3`, `<6.1.0` for `typescript-eslint` compatibility) with strict type checking
@@ -98,7 +98,7 @@ assistants (Gemini, Antigravity, etc.) writing, refactoring, or testing code in 
 ├── tests/
 │   ├── package-exports.spec.ts      # End-to-End Package & Stack Verification Spec
 │   └── smoke.mjs                    # Packed Consumer Smoke Test Runner
-├── .devcontainer/                   # Repository DevContainer Setup (Node 18-26 via NVM)
+├── .devcontainer/                   # Repository DevContainer Setup (Node 22-26 via NVM)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/              # Structured GitHub Issue Forms
 │   ├── workflows/                   # GitHub Actions CI & Automation Workflows
